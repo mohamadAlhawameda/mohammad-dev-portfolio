@@ -1,309 +1,315 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import { useEffect, useState, useCallback } from "react";
-import { motion, useAnimation } from "framer-motion";
-import Particles from "@tsparticles/react";
-import type {RecursivePartial, IOptions } from "@tsparticles/engine";
-
-
-
-import {
-  Github,
-  Linkedin,
-  Mail,
-  Send,
-  Code,
-  ArrowDownCircle,
-  FileText,
-} from "lucide-react";
+import Image from 'next/image';
+import { useEffect, useState, useCallback } from 'react';
+import { motion, useAnimation } from 'framer-motion';
+import Particles from '@tsparticles/react';
+import type { RecursivePartial, IOptions } from '@tsparticles/engine';
+import { Github, Linkedin, Mail, Send, Code2, ArrowDown, FileText, Server, Cloud, Shield } from 'lucide-react';
 
 const particleOptions: RecursivePartial<IOptions> = {
   fullScreen: { enable: false },
   fpsLimit: 60,
   particles: {
-    number: {
-      value: 80,
-      density: { enable: true },
-    },
-    color: { value: ["#3b82f6", "#60a5fa", "#93c5fd"] },
-    shape: { type: "circle" },
-    opacity: {
-      value: 0.2,
-    },
-    size: {
-      value: 3,
-      // no random here
+    number: { value: 55, density: { enable: true } },
+    color: { value: ['#3b82f6', '#06b6d4', '#8b5cf6'] },
+    shape: { type: 'circle' },
+    opacity: { value: 0.12 },
+    size: { value: 1.8 },
+    links: {
+      enable: true,
+      distance: 160,
+      color: '#3b82f6',
+      opacity: 0.07,
+      width: 1,
     },
     move: {
       enable: true,
-      speed: 1,
-      direction: "none" as const,
-      outModes: "bounce" as const,
+      speed: 0.7,
+      direction: 'none' as const,
+      outModes: 'out' as const,
     },
   },
   interactivity: {
-    events: {
-      onHover: { enable: true, mode: "repulse" },
-      onClick: { enable: true, mode: "push" },
-    },
-    modes: {
-      repulse: { distance: 80, duration: 0.4 },
-      push: { quantity: 3 },
-    },
+    events: { onHover: { enable: true, mode: 'repulse' } },
+    modes: { repulse: { distance: 90, duration: 0.4 } },
   },
   detectRetina: true,
 };
 
+const TYPEWRITER_TEXTS = [
+  'production-grade APIs.',
+  'full-stack applications.',
+  'cloud infrastructure.',
+  'secure backend systems.',
+  'end-to-end products.',
+];
 
-
-
-const Typewriter = ({ texts }: { texts: string[] }) => {
-  const [text, setText] = useState("");
-  const [i, setI] = useState(0);
-  const [j, setJ] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
+function Typewriter({ texts }: { texts: string[] }) {
+  const [text, setText]           = useState('');
+  const [idx, setIdx]             = useState(0);
+  const [charIdx, setCharIdx]     = useState(0);
+  const [isDeleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    const current = texts[i];
-    const update = () => {
+    const current = texts[idx];
+    const timeout = setTimeout(() => {
       if (isDeleting) {
-        setText(current.substring(0, j - 1));
-        setJ((prev) => prev - 1);
+        setText(current.substring(0, charIdx - 1));
+        setCharIdx((p) => p - 1);
       } else {
-        setText(current.substring(0, j + 1));
-        setJ((prev) => prev + 1);
+        setText(current.substring(0, charIdx + 1));
+        setCharIdx((p) => p + 1);
       }
-    };
-
-    const timeout = setTimeout(update, isDeleting ? 40 : 80);
-
-    if (!isDeleting && j === current.length) {
-      setTimeout(() => setIsDeleting(true), 1000);
-    } else if (isDeleting && j === 0) {
-      setIsDeleting(false);
-      setI((prev) => (prev + 1) % texts.length);
-    }
-
+      if (!isDeleting && charIdx === current.length) {
+        setTimeout(() => setDeleting(true), 1600);
+      } else if (isDeleting && charIdx === 0) {
+        setDeleting(false);
+        setIdx((p) => (p + 1) % texts.length);
+      }
+    }, isDeleting ? 35 : 72);
     return () => clearTimeout(timeout);
-  }, [j, i, isDeleting, texts]);
+  }, [charIdx, idx, isDeleting, texts]);
 
   return (
-    <span className="text-blue-600 dark:text-blue-400 font-semibold">
+    <span className="text-gradient font-bold">
       {text}
-      <span className="animate-blink">|</span>
-      <style jsx>{`
-        @keyframes blink {
-          0%, 50%, 100% { opacity: 1; }
-          25%, 75% { opacity: 0; }
-        }
-        .animate-blink {
-          animation: blink 1.2s step-end infinite;
-        }
-      `}</style>
+      <span className="animate-blink text-blue-400">|</span>
     </span>
   );
-};
+}
+
+const STATS = [
+  { value: '2+',  label: 'Years Building' },
+  { value: '10+', label: 'Projects Built' },
+];
+
+const PILLS = [
+  { icon: <Server size={12} />, label: 'Backend-First' },
+  { icon: <Cloud  size={12} />, label: 'Cloud-Ready' },
+  { icon: <Shield size={12} />, label: 'Security-Aware' },
+];
 
 export default function Hero() {
   const controls = useAnimation();
 
-  // Rotate on mouse move
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    const x = (e.clientX / window.innerWidth - 0.5) * 15;
-    const y = (e.clientY / window.innerHeight - 0.5) * 15;
-    controls.start({
-      rotateX: -y,
-      rotateY: x,
-      transition: { type: "spring", stiffness: 50, damping: 10 },
-    });
+  const onMouseMove = useCallback((e: MouseEvent) => {
+    const x = (e.clientX / window.innerWidth  - 0.5) * 7;
+    const y = (e.clientY / window.innerHeight - 0.5) * 7;
+    controls.start({ rotateX: -y, rotateY: x, transition: { type: 'spring', stiffness: 55, damping: 15 } });
   }, [controls]);
 
   useEffect(() => {
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [handleMouseMove]);
-
-
-
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const yOffset = -112;
-    const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-    window.scrollTo({ top: y, behavior: "smooth" });
-  };
+    window.addEventListener('mousemove', onMouseMove);
+    return () => window.removeEventListener('mousemove', onMouseMove);
+  }, [onMouseMove]);
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen w-full overflow-x-hidden bg-gradient-to-br from-[#e9f0f8] via-[#dbe7f3] to-[#c5def0] dark:from-[#0f172a] dark:via-[#1e293b] dark:to-[#1e3a8a] flex flex-col px-4 sm:px-8 md:px-12 lg:px-24 pt-[88px] pb-24 sm:pb-28 md:pb-32"
+      className="relative min-h-screen w-full overflow-hidden bg-[#070d1a] bg-grid flex flex-col px-4 sm:px-8 md:px-12 lg:px-24 pt-[88px] pb-24"
     >
-    <Particles
-    options={particleOptions}
-    className="absolute inset-0 -z-20 w-full h-full"
-  />
+      {/* Particles */}
+      <Particles options={particleOptions} className="absolute inset-0 -z-10 w-full h-full" />
 
+      {/* Ambient blobs */}
+      <div className="absolute -top-20 -left-40  w-[500px] h-[500px] bg-blue-600/8   rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0  -right-40 w-[500px] h-[500px] bg-cyan-500/6   rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2   left-1/2  w-[700px] h-[700px] bg-purple-600/4 rounded-full blur-3xl pointer-events-none -translate-x-1/2 -translate-y-1/2" />
 
-      {/* Floating Icons */}
-      <motion.img
-        src="/react.svg"
-        alt="React"
-        className="absolute top-10 right-4 sm:top-20 sm:right-16 w-8 sm:w-10 md:w-12 opacity-80 dark:opacity-50"
-        animate={{ y: [0, -15, 0] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        draggable={false}
-      />
-      <motion.img
-        src="/node.svg"
-        alt="Node.js"
-        className="absolute bottom-24 left-4 sm:bottom-32 sm:left-16 w-10 sm:w-12 md:w-14 opacity-70 dark:opacity-40"
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        draggable={false}
-      />
-      <motion.img
-        src="/aws.svg"
-        alt="AWS"
-        className="absolute top-1/2 left-6 sm:left-12 w-12 sm:w-14 md:w-16 opacity-60 dark:opacity-30"
-        animate={{ y: [0, -20, 0] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        draggable={false}
-      />
+      {/* Floating tech icons */}
+      <motion.img src="/react.svg" alt="React" draggable={false}
+        className="absolute top-24 right-10 sm:right-24 w-10 sm:w-12 opacity-15 pointer-events-none"
+        animate={{ y: [0, -14, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.img src="/node.svg" alt="Node.js" draggable={false}
+        className="absolute bottom-36 left-6 sm:left-20 w-12 sm:w-14 opacity-10 pointer-events-none"
+        animate={{ y: [0, 10, 0] }} transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.img src="/aws.svg" alt="AWS" draggable={false}
+        className="absolute top-1/2 left-4 sm:left-12 w-12 sm:w-14 opacity-10 pointer-events-none"
+        animate={{ y: [0, -18, 0] }} transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }} />
 
-      {/* Content */}
-      <motion.div
-        className="w-full max-w-7xl mx-auto flex flex-col-reverse lg:flex-row items-center gap-12 lg:gap-16 z-10"
-        initial="hidden"
-        animate="visible"
-        variants={{
-          hidden: { opacity: 0, y: 20 },
-          visible: { opacity: 1, y: 0, transition: { duration: 1 } },
-        }}
-      >
-        {/* Left Section */}
+      {/* Main content */}
+      <div className="w-full max-w-7xl mx-auto flex flex-col-reverse lg:flex-row items-center gap-12 lg:gap-20 z-10 flex-1">
+
+        {/* ── Left ── */}
         <div className="flex-1 text-center lg:text-left">
-          <motion.h1
-            className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-gray-900 dark:text-white leading-tight drop-shadow-xl"
-            initial={{ opacity: 0, y: 40 }}
+
+          {/* Available badge */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.8 }}
+            transition={{ delay: 0.1, duration: 0.6 }}
+            className="mb-5 inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 text-sm text-emerald-400 border border-emerald-500/20"
           >
-            Hi, I&apos;m <span className="text-blue-600 dark:text-blue-400">Mohammad</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            Available for New Opportunities
+          </motion.div>
+
+          {/* Name */}
+          <motion.h1
+            className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight tracking-tight"
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.8 }}
+          >
+            Mohammad<br />
+            <span className="text-gradient">Alhawamdeh</span>
           </motion.h1>
 
+          {/* Typewriter */}
           <motion.p
-            className="mt-2 text-lg sm:text-xl text-gray-700 dark:text-gray-300 font-semibold"
-            initial={{ opacity: 0, y: 40 }}
+            className="mt-4 text-xl sm:text-2xl text-slate-300 font-medium min-h-[2rem]"
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.8 }}
+            transition={{ delay: 0.35, duration: 0.8 }}
           >
-            4th-year Software Engineering Student at McMaster University
+            I build <Typewriter texts={TYPEWRITER_TEXTS} />
           </motion.p>
 
+          {/* Description */}
           <motion.p
-            className="mt-4 text-xl text-gray-700 dark:text-gray-300"
-            initial={{ opacity: 0, y: 40 }}
+            className="mt-4 text-slate-400 text-base sm:text-lg max-w-xl leading-relaxed"
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.8 }}
           >
-            I&apos;m{" "}
-            <Typewriter
-              texts={[
-                "a Full-Stack Developer.",
-                "a Cloud Architect.",
-                "a Security Enthusiast.",
-                "a Backend Engineer.",
-                "a Problem Solver.",
-              ]}
-            />
+            4th-year Software Engineering student at McMaster University. I design,
+            build, and ship complete software products — from database schema to cloud
+            deployment.
           </motion.p>
 
-          {/* Buttons */}
+          {/* Pill tags */}
           <motion.div
-            className="mt-8 flex flex-wrap gap-4 justify-center lg:justify-start"
-            initial={{ opacity: 0, y: 40 }}
+            className="mt-5 flex flex-wrap gap-2 justify-center lg:justify-start"
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.8 }}
+            transition={{ delay: 0.6, duration: 0.6 }}
           >
-            <a href="#contact" className="group relative bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full font-medium shadow-lg transition transform hover:scale-105 inline-flex items-center gap-2 overflow-hidden">
-              <span className="relative z-10">Contact Me</span>
-              <Send size={18} className="relative z-10" />
-              <span className="absolute inset-0 bg-white opacity-10 group-hover:opacity-20 transition duration-300 rounded-full pointer-events-none" />
-            </a>
+            {PILLS.map(({ icon, label }) => (
+              <span
+                key={label}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-blue-300 border border-blue-500/25 bg-blue-500/8"
+              >
+                {icon} {label}
+              </span>
+            ))}
+          </motion.div>
 
-            <a href="#projects" className="group relative border border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-800 px-6 py-3 rounded-full font-medium transition transform hover:scale-105 inline-flex items-center gap-2 overflow-hidden">
-              <span className="relative z-10">View Projects</span>
-              <Code size={18} className="relative z-10" />
-              <span className="absolute inset-0 bg-blue-50 dark:bg-blue-800 opacity-0 group-hover:opacity-30 transition duration-300 rounded-full pointer-events-none" />
+          {/* CTAs */}
+          <motion.div
+            className="mt-8 flex flex-wrap gap-3 justify-center lg:justify-start"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.65, duration: 0.8 }}
+          >
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-7 py-3 rounded-full font-semibold shadow-lg shadow-blue-700/30 hover:shadow-blue-500/40 hover:shadow-xl transition-all duration-300"
+            >
+              Get In Touch <Send size={15} />
             </a>
-
-            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="group relative text-blue-600 dark:text-blue-300 border border-blue-600 dark:border-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900 px-6 py-3 rounded-full font-medium transition transform hover:scale-105 inline-flex items-center gap-2 overflow-hidden">
-              <span className="relative z-10">Resume</span>
-              <FileText size={18} className="relative z-10" />
-              <span className="absolute inset-0 bg-blue-100 dark:bg-blue-900 opacity-0 group-hover:opacity-30 transition duration-300 rounded-full pointer-events-none" />
+            <a
+              href="#projects"
+              className="inline-flex items-center gap-2 glass border border-slate-700/60 hover:border-blue-500/50 text-slate-200 hover:text-blue-300 px-7 py-3 rounded-full font-semibold transition-all duration-300"
+            >
+              View Projects <Code2 size={15} />
+            </a>
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 glass border border-slate-700/60 hover:border-slate-500 text-slate-300 hover:text-white px-7 py-3 rounded-full font-semibold transition-all duration-300"
+            >
+              Resume <FileText size={15} />
             </a>
           </motion.div>
 
-          {/* Social Icons */}
+          {/* Socials */}
           <motion.div
-            className="mt-6 mb-8 flex flex-wrap justify-center lg:justify-start gap-4"
-            initial={{ opacity: 0, y: 40 }}
+            className="mt-7 flex gap-5 justify-center lg:justify-start"
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.8 }}
+            transition={{ delay: 0.8, duration: 0.6 }}
           >
-            <a href="https://github.com/mohamadAlhawameda" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:scale-110 transition-transform duration-300">
-              <Github size={28} className="text-gray-700 dark:text-gray-300" />
-            </a>
-            <a href="https://www.linkedin.com/in/mohammad-alhawamdeh/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:scale-110 transition-transform duration-300">
-              <Linkedin size={28} className="text-gray-700 dark:text-gray-300" />
-            </a>
-            <a href="mailto:alhawameda4@gmail.com" aria-label="Email" className="hover:scale-110 transition-transform duration-300">
-              <Mail size={28} className="text-gray-700 dark:text-gray-300" />
-            </a>
+            {[
+              { href: 'https://github.com/mohamadAlhawameda', label: 'GitHub',   icon: <Github   size={22} /> },
+              { href: 'https://www.linkedin.com/in/mohammad-alhawamdeh/', label: 'LinkedIn', icon: <Linkedin size={22} /> },
+              { href: 'mailto:alhawameda4@gmail.com', label: 'Email',    icon: <Mail     size={22} /> },
+            ].map(({ href, label, icon }) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith('mailto') ? undefined : '_blank'}
+                rel={href.startsWith('mailto') ? undefined : 'noopener noreferrer'}
+                aria-label={label}
+                className="text-slate-500 hover:text-blue-400 transition-colors duration-200"
+              >
+                {icon}
+              </a>
+            ))}
+          </motion.div>
+
+          {/* Stats */}
+          <motion.div
+            className="mt-10 flex gap-8 justify-center lg:justify-start border-t border-slate-800/60 pt-8"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.95, duration: 0.6 }}
+          >
+            {STATS.map(({ value, label }) => (
+              <div key={label} className="text-center lg:text-left">
+                <div className="text-2xl font-extrabold text-white">{value}</div>
+                <div className="text-xs text-slate-500 mt-0.5">{label}</div>
+              </div>
+            ))}
           </motion.div>
         </div>
 
-        {/* Image Section with fade-in and mouse-based rotation */}
+        {/* ── Photo ── */}
         <motion.div
-          className="relative w-36 sm:w-48 md:w-64 lg:w-72 aspect-square max-w-xs sm:max-w-full rounded-full overflow-hidden shadow-2xl border-4 border-blue-300 dark:border-blue-700 mx-auto mt-6 sm:mt-12 md:mt-16 lg:mt-20"
-          initial={{ opacity: 0, scale: 0.9 }}
+          className="relative w-52 sm:w-64 md:w-72 lg:w-80 aspect-square flex-shrink-0"
+          initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8 }}
-          style={{ transformStyle: "preserve-3d" }}
+          transition={{ duration: 1, delay: 0.2 }}
         >
+          {/* Outer glow */}
+          <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-blue-500 via-cyan-400 to-purple-600 opacity-20 blur-2xl scale-125 animate-glow" />
+          {/* Gradient ring */}
+          <div className="absolute inset-0 rounded-full p-[2px] bg-gradient-to-tr from-blue-500 via-cyan-400 to-purple-600">
+            <div className="w-full h-full rounded-full bg-[#070d1a]" />
+          </div>
+          {/* Photo with 3D tilt */}
           <motion.div
             animate={controls}
-            className="absolute inset-0 pointer-events-none"
-            style={{ transformStyle: "preserve-3d" }}
+            className="absolute inset-[3px] rounded-full overflow-hidden"
+            style={{ transformStyle: 'preserve-3d' }}
           >
-            <div className="w-72 h-72 rounded-full bg-gradient-to-tr from-blue-400 via-blue-300 to-transparent opacity-30 animate-pulse blur-2xl" />
+            <Image
+              src="/image.jpeg"
+              alt="Mohammad Alhawamdeh"
+              fill
+              priority
+              style={{ objectFit: 'cover' }}
+              draggable={false}
+            />
           </motion.div>
-
-          <Image
-            src="/image.jpeg"
-            alt="Mohammad Alhawamdeh"
-            fill
-            priority
-            style={{ objectFit: "cover" }}
-            draggable={false}
-          />
         </motion.div>
-      </motion.div>
+      </div>
 
-      {/* Scroll Button */}
-      <motion.button
-        onClick={() => scrollTo("about")}
-        className="absolute bottom-6 sm:bottom-10 md:bottom-16 left-1/2 -translate-x-1/2 text-blue-600 dark:text-blue-400 p-2 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer z-30"
-        whileHover={{ scale: 1.2 }}
-        whileTap={{ scale: 0.9 }}
-        aria-label="Scroll down to About section"
+      {/* Scroll cue */}
+      <motion.a
+        href="#about"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 text-slate-600 hover:text-blue-400 transition-colors z-20"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.3, duration: 0.6 }}
+        aria-label="Scroll down"
       >
-        <div className="relative flex items-center justify-center">
-          <ArrowDownCircle size={36} className="z-10" />
-          <span className="absolute w-12 h-12 rounded-full border-2 border-blue-400 dark:border-blue-600 animate-ping pointer-events-none" />
-        </div>
-      </motion.button>
+        <span className="text-[10px] tracking-[0.2em] uppercase">Scroll</span>
+        <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity }}>
+          <ArrowDown size={18} />
+        </motion.div>
+      </motion.a>
     </section>
   );
 }

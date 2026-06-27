@@ -2,36 +2,36 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const navLinks = [
-  { label: 'About', href: '#about' },
+  { label: 'About',    href: '#about' },
+  { label: 'Expertise', href: '#expertise' },
   { label: 'Projects', href: '#projects' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Contact',  href: '#contact' },
 ];
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen]               = useState(false);
   const [activeSection, setActiveSection] = useState('');
-  const [isSticky, setIsSticky] = useState(false);
+  const [scrolled, setScrolled]           = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const NAVBAR_HEIGHT = 64; // px, adjust if your navbar height changes
+  const OFFSET = 72;
 
-  // Close mobile menu when clicking outside
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setIsOpen(false);
       }
     }
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
-      document.body.style.overflow = 'hidden'; // prevent background scroll when menu open
+      document.body.style.overflow = 'hidden';
     } else {
       document.removeEventListener('mousedown', handleClickOutside);
-      document.body.style.overflow = 'unset'; // restore scroll
+      document.body.style.overflow = 'unset';
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
@@ -39,159 +39,140 @@ export default function Navbar() {
     };
   }, [isOpen]);
 
-  // Update active section and sticky navbar state on scroll
   useEffect(() => {
-    const sectionIds = navLinks.map((link) => link.href.substring(1));
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + window.innerHeight / 3;
-      setIsSticky(window.scrollY > 10);
-
-      if (window.scrollY < 200) {
-        setActiveSection('');
-        return;
-      }
-
+    const sectionIds = navLinks.map((l) => l.href.slice(1));
+    const onScroll = () => {
+      setScrolled(window.scrollY > 20);
+      if (window.scrollY < 200) { setActiveSection(''); return; }
+      const pos = window.scrollY + window.innerHeight / 3;
       for (let i = sectionIds.length - 1; i >= 0; i--) {
-        const section = document.getElementById(sectionIds[i]);
-        if (section && section.offsetTop <= scrollPosition) {
-          setActiveSection(sectionIds[i]);
-          break;
-        }
+        const el = document.getElementById(sectionIds[i]);
+        if (el && el.offsetTop <= pos) { setActiveSection(sectionIds[i]); break; }
       }
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Smooth scroll to sections with offset and close menu
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href.startsWith('#')) {
-      e.preventDefault();
-      const targetId = href.substring(1);
-      const targetElement = document.getElementById(targetId);
-      if (targetElement) {
-        const elementPosition = targetElement.getBoundingClientRect().top + window.pageYOffset;
-        const offsetPosition = elementPosition - NAVBAR_HEIGHT;
-
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: 'smooth',
-        });
-
-        // Close menu after small delay to let scroll begin
-        setTimeout(() => setIsOpen(false), 300);
-      } else {
-        setIsOpen(false);
-      }
+  const scrollTo = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!href.startsWith('#')) return;
+    e.preventDefault();
+    const el = document.getElementById(href.slice(1));
+    if (el) {
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - OFFSET, behavior: 'smooth' });
     }
+    setTimeout(() => setIsOpen(false), 300);
   };
 
-  // Dynamic navbar background class
-  const navbarBgClass = isSticky
-    ? 'bg-gradient-to-r from-[#f4f7fa]/80 via-[#e9f0f8]/80 to-[#dbe7f3]/80 dark:from-[#0f172a]/90 dark:via-[#1e293b]/90 dark:to-[#1e40af]/90 shadow-md border-b border-blue-100/40 dark:border-blue-900/40'
-    : 'bg-gradient-to-r from-[#f4f7fa]/70 via-[#e9f0f8]/70 to-[#dbe7f3]/70 dark:from-[#0f172a]/70 dark:via-[#1e293b]/70 dark:to-[#1e40af]/70';
+  const bgClass = scrolled
+    ? 'bg-[#070d1a]/90 border-b border-slate-800/60 shadow-lg shadow-black/20'
+    : 'bg-transparent';
 
   return (
-    <header
-      className={`fixed w-full top-0 z-50 backdrop-blur-md transition-all duration-300 ${navbarBgClass}`}
-      role="banner"
-    >
+    <header className={`fixed w-full top-0 z-50 backdrop-blur-md transition-all duration-500 ${bgClass}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-        {/* Logo */}
-      <Link
-  href="/"
-  className="text-2xl font-extrabold tracking-tight text-blue-600 hover:text-blue-700 transition-colors select-none"
-  aria-label="Homepage"
->
-  Mohammad
-  <span className="text-blue-400 dark:text-blue-300 font-semibold tracking-wide ml-1">.dev</span>
-</Link>
 
+        {/* Logo */}
+        <Link
+          href="/"
+          className="text-xl font-extrabold tracking-tight select-none"
+          aria-label="Homepage"
+        >
+          <span className="text-white">Mohammad</span>
+          <span className="text-gradient-blue font-semibold">.dev</span>
+        </Link>
 
         {/* Desktop Nav */}
-        <nav
-          className="hidden md:flex space-x-6 items-center text-sm font-medium"
-          aria-label="Main navigation"
-        >
-          {navLinks.map(({ label, href }) => (
-            <a
-              key={label}
-              href={href}
-              onClick={(e) => handleLinkClick(e, href)}
-              className={`relative px-3 py-2 transition-colors duration-200 rounded-md font-medium
-              ${
-                activeSection === href.substring(1)
-                  ? 'text-blue-700 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-900/40 font-semibold'
-                  : 'text-gray-800 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100/40 dark:hover:bg-blue-800/30'
-              }`}
-              aria-current={activeSection === href.substring(1) ? 'page' : undefined}
-            >
-              {label}
-              {activeSection === href.substring(1) && (
-                <motion.span
-                  layoutId="underline"
-                  className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded"
-                />
-              )}
-            </a>
-          ))}
+        <nav className="hidden md:flex items-center gap-1 text-sm font-medium" aria-label="Main navigation">
+          {navLinks.map(({ label, href }) => {
+            const isActive = activeSection === href.slice(1);
+            return (
+              <a
+                key={label}
+                href={href}
+                onClick={(e) => scrollTo(e, href)}
+                className={`relative px-4 py-2 rounded-lg transition-all duration-200 ${
+                  isActive
+                    ? 'text-blue-400 bg-blue-500/10'
+                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+                }`}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-blue-400"
+                  />
+                )}
+              </a>
+            );
+          })}
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-blue-500/40 text-blue-400 hover:bg-blue-500/10 hover:border-blue-400 transition-all duration-200 text-sm font-semibold"
+          >
+            <FileText size={14} /> Resume
+          </a>
         </nav>
 
-        {/* Mobile Menu Toggle */}
+        {/* Mobile Toggle */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden text-blue-600 hover:text-blue-700 focus:outline-none"
+          className="md:hidden text-slate-300 hover:text-white transition-colors p-1"
           aria-label={isOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={isOpen}
-          aria-controls="mobile-menu"
-          aria-haspopup="true"
         >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
+          {isOpen ? <X size={26} /> : <Menu size={26} />}
         </button>
       </div>
 
-      {/* Mobile Menu and Overlay */}
+      {/* Mobile Menu */}
       <AnimatePresence>
         {isOpen && (
           <>
-            {/* Background overlay */}
             <motion.div
-              className={`fixed inset-0 z-40 ${navbarBgClass} backdrop-blur-md`}
+              className="fixed inset-0 z-40 bg-[#070d1a]/80 backdrop-blur-sm"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              aria-hidden="true"
             />
-
-            {/* Mobile Dropdown Menu */}
             <motion.nav
-              key="mobile-menu"
-              id="mobile-menu"
               ref={menuRef}
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className={`md:hidden fixed top-16 right-0 left-0 z-50 border-t border-blue-100 dark:border-blue-900 shadow-lg rounded-b-lg max-h-[calc(100vh-4rem)] overflow-auto bg-gradient-to-br from-[#f4f7fa] via-[#e9f0f8] to-[#dbe7f3] dark:from-[#0f172a] dark:via-[#1e293b] dark:to-[#1e40af]`}
+              id="mobile-menu"
+              initial={{ y: -16, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -16, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed top-16 left-4 right-4 z-50 glass rounded-2xl shadow-2xl p-4"
             >
-              <div className="flex flex-col px-6 py-4 space-y-3">
+              <div className="flex flex-col gap-1">
                 {navLinks.map(({ label, href }) => (
                   <a
                     key={label}
                     href={href}
-                    onClick={(e) => handleLinkClick(e, href)}
-                    className={`block px-4 py-2 rounded-lg font-medium transition-colors hover:bg-blue-50 hover:text-blue-600 ${
-                      activeSection === href.substring(1)
-                        ? 'bg-blue-100 text-blue-600'
-                        : 'text-gray-700 dark:text-gray-200'
+                    onClick={(e) => scrollTo(e, href)}
+                    className={`px-4 py-3 rounded-xl font-medium transition-colors ${
+                      activeSection === href.slice(1)
+                        ? 'text-blue-400 bg-blue-500/10'
+                        : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
                     }`}
-                    aria-current={activeSection === href.substring(1) ? 'page' : undefined}
                   >
                     {label}
                   </a>
                 ))}
+                <a
+                  href="/resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 px-4 py-3 rounded-xl font-semibold text-blue-400 border border-blue-500/30 text-center hover:bg-blue-500/10 transition-colors"
+                >
+                  Resume
+                </a>
               </div>
             </motion.nav>
           </>

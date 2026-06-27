@@ -1,146 +1,211 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence, easeOut } from 'framer-motion';
-import SectionTitle from './SectionTitle';
-import { User, ChevronDown, ChevronUp } from 'lucide-react';
-import SkillGroup from './SkillGroup';
+import Image from 'next/image';
+import { motion } from 'framer-motion';
+import { User, Layers, Zap, Lock, GraduationCap, Trophy } from 'lucide-react';
 
-const skillsData = {
-  Frontend: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'JavaScript', 'React Native', 'HTML', 'CSS'],
-  Backend: ['Node.js', 'Express', 'Spring Boot', 'Django', 'REST APIs', '.NET Core', 'C#', 'Java', 'Python'],
-  Cloud: ['AWS EC2', 'S3', 'RDS', 'Docker', 'CI/CD'],
-  Databases: ['MongoDB', 'MySQL', 'PostgreSQL', 'SQL/PLSQL', 'Apache Hive', 'Apache Pig', 'Spark', 'Tableau'],
-  Tools: ['Git & GitHub', 'Jira', 'Postman', 'VS Code', 'Agile/Scrum'],
-  Security: ['TLS/SSL', 'JWT', 'CSRF/XSS Prevention', 'Auth0', 'Encryption/Decryption', 'Socket Programming'],
-};
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { delay, duration: 0.65, ease: 'easeOut' as const },
+});
 
-// Animation variants
-const fadeInUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i = 1) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.15,
-      duration: 0.6,
-      ease: easeOut,
-    },
-  }),
-};
+const EDUCATION = [
+  {
+    school: 'McMaster University',
+    degree: 'Bachelor of Software Engineering Technology',
+    period: 'Graduating August 2026',
+    highlight: 'B.Eng.Tech',
+    accent: 'from-blue-500 to-cyan-400',
+    border: 'border-blue-500/20 hover:border-blue-500/40',
+  },
+  {
+    school: 'Humber Polytechnic',
+    degree: 'Advanced Diploma in Computer Programming & Analysis',
+    period: 'Graduated with Honours',
+    highlight: 'Honours',
+    accent: 'from-purple-500 to-pink-400',
+    border: 'border-purple-500/20 hover:border-purple-500/40',
+  },
+];
+
+const SKILL_CATEGORIES = [
+  { label: 'Languages',      skills: ['JavaScript', 'TypeScript', 'Python', 'Java', 'C#', 'SQL', 'HTML/CSS'] },
+  { label: 'Backend & APIs', skills: ['Node.js', 'Express', 'Spring Boot', 'Django', '.NET Core', 'REST APIs'] },
+  { label: 'Databases',      skills: ['MongoDB', 'PostgreSQL', 'MySQL', 'Redis', 'Apache Hive', 'Spark'] },
+  { label: 'Cloud & DevOps', skills: ['AWS EC2', 'S3', 'RDS', 'Docker', 'CI/CD', 'Nginx', 'PM2'] },
+  { label: 'Frontend',       skills: ['React', 'Next.js', 'Tailwind CSS', 'Framer Motion', 'React Native'] },
+  { label: 'Security & Auth', skills: ['JWT', 'Auth0', 'OAuth 2.0', 'TLS/SSL', 'CSRF/XSS', 'Rate Limiting'] },
+];
+
+const PRINCIPLES = [
+  {
+    icon: <Layers size={20} />,
+    title: 'Systems Thinking',
+    body: 'I design with the full stack in mind — how data flows from the database through the API to the client, and how each layer affects performance, security, and maintainability.',
+  },
+  {
+    icon: <Zap size={20} />,
+    title: 'Production Mindset',
+    body: 'Every project I build is treated as if it goes live tomorrow. That means proper error handling, environment configuration, logging, and deployment infrastructure.',
+  },
+  {
+    icon: <Lock size={20} />,
+    title: 'Security by Default',
+    body: 'I bake security in from day one — input validation, authentication flows, JWT lifecycle management, HTTPS, and protection against common attack vectors.',
+  },
+];
 
 export default function About() {
-  const [showPhilosophy, setShowPhilosophy] = useState(false);
-  const [typedText, setTypedText] = useState('');
-  const headline = 'Versatile Software Developer | Full-Stack & Security Focused';
-
-  useEffect(() => {
-    let index = 0;
-    const interval = setInterval(() => {
-      setTypedText(headline.slice(0, index + 1));
-      index++;
-      if (index === headline.length) clearInterval(interval);
-    }, 55);
-    return () => clearInterval(interval);
-  }, []);
-
   return (
     <section
       id="about"
-      className="relative py-24 bg-white dark:bg-gray-900 px-6 sm:px-12 lg:px-24 overflow-hidden"
+      className="relative py-28 bg-[#0a0f1e] px-6 sm:px-12 lg:px-24 overflow-hidden"
     >
-      {/* Floating background shapes */}
-      <motion.div
-        className="absolute top-0 right-0 w-96 h-96 bg-blue-300 dark:bg-blue-900 rounded-full opacity-20 -translate-x-1/2 translate-y-1/2 blur-3xl pointer-events-none"
-        animate={{ y: [0, 20, 0], x: [0, 10, 0] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute bottom-0 left-0 w-72 h-72 bg-indigo-100 dark:bg-indigo-800 rounded-full opacity-20 translate-x-1/3 -translate-y-1/3 blur-2xl pointer-events-none"
-        animate={{ y: [0, -15, 0], x: [0, -10, 0] }}
-        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-      />
+      {/* Ambient blobs */}
+      <div className="absolute top-0 right-0 w-80 h-80 bg-blue-600/6 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-72 h-72 bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
 
-      <SectionTitle title="About Me" icon={<User size={32} />} />
+      <div className="max-w-6xl mx-auto">
 
-      {/* Typing title animation */}
-      <motion.h3
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 70 }}
-        className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-6 min-h-[3rem]"
-      >
-        {typedText}
-        <span className="inline-block w-1 h-7 bg-blue-600 dark:bg-blue-400 animate-pulse ml-1" />
-      </motion.h3>
+        {/* Section header */}
+        <motion.div {...fadeUp(0)} className="flex items-center gap-3 mb-16">
+          <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400">
+            <User size={22} />
+          </div>
+          <h2 className="text-4xl font-extrabold text-white">About Me</h2>
+          <div className="flex-1 h-px bg-gradient-to-r from-blue-500/30 to-transparent ml-4" />
+        </motion.div>
 
-      {/* Paragraphs with scroll animations */}
-      <div className="max-w-4xl mx-auto space-y-6 mb-16 text-lg text-gray-800 dark:text-gray-300 leading-relaxed">
-        {[
-          `I'm a driven software developer with a passion for creating efficient, scalable, and impactful digital solutions.`,
-          `I have experience building full-stack applications, integrating cloud services, and maintaining systems with a focus on performance and usability.`,
-          `I also bring hands-on knowledge in basic networking and security concepts, including encryption/decryption, socket programming, and secure authentication techniques such as JWT and Auth0.`,
-          `I'm familiar with modern security standards and practices such as TLS/SSL, CSRF/XSS prevention, and API protection—ensuring the applications I build are not just functional, but secure by design.`,
-          `Every day, I aim to push my understanding further by exploring new technologies, learning from challenges, and collaborating with teams to solve real-world problems.`,
-        ].map((text, i) => (
-          <motion.p
-            key={i}
-            custom={i}
-            variants={fadeInUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-          >
-            {text}
-          </motion.p>
-        ))}
-      </div>
+        {/* Bio */}
+        <div className="max-w-4xl space-y-5 mb-20 text-slate-400 text-lg leading-relaxed">
+          {[
+            `I'm a software developer who focuses on building complete products — not just UI layers, but the systems that power them. I care about backend design, API architecture, database structure, and how everything connects from the server to the cloud to the client.`,
+            `I've worked across multiple stacks: Node.js, Express, Spring Boot, Django, and .NET Core on the backend; MongoDB, PostgreSQL, and MySQL for data; AWS EC2 with Nginx and PM2 for deployment. I understand what it takes to move a project from a local environment to a real server with a real domain, real SSL, and real users.`,
+            `Security is something I think about from the start — not something I bolt on at the end. JWT authentication, OAuth flows, input validation, rate limiting, and HTTPS are standard parts of how I build, not optional extras.`,
+          ].map((text, i) => (
+            <motion.p key={i} {...fadeUp(i * 0.1)}>
+              {text}
+            </motion.p>
+          ))}
+        </div>
 
-      {/* Skills with card animations */}
-      <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-10 mt-12 mb-20">
-        {Object.entries(skillsData).map(([category, skills]) => (
-          <SkillGroup
-            key={category}
-            category={category}
-            skills={skills}
-            defaultOpen={category === 'Frontend' || category === 'Backend'}
-          />
-        ))}
-      </div>
+        {/* Education */}
+        <motion.div {...fadeUp(0.08)} className="mb-20">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-blue-400 tracking-widest uppercase mb-8">
+            <GraduationCap size={16} /> Education
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {EDUCATION.map(({ school, degree, period, highlight, accent, border }) => (
+              <motion.div
+                key={school}
+                {...fadeUp(0.05)}
+                className={`glass rounded-xl p-6 border transition-colors duration-300 ${border}`}
+              >
+                <div className={`text-xs font-bold tracking-widest uppercase mb-3 bg-gradient-to-r ${accent} bg-clip-text`}
+                  style={{ WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                  {highlight}
+                </div>
+                <h4 className="text-white font-bold text-base mb-1">{school}</h4>
+                <p className="text-slate-300 text-sm mb-2">{degree}</p>
+                <span className="inline-block text-xs text-slate-500 bg-slate-800/60 border border-slate-700/50 px-2.5 py-1 rounded-full">
+                  {period}
+                </span>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
 
-      {/* Expandable philosophy with fade & height animation */}
-      <div className="max-w-4xl mx-auto">
-        <button
-          onClick={() => setShowPhilosophy(!showPhilosophy)}
-          className="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-semibold mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded hover:underline"
-        >
-          {showPhilosophy ? (
-            <>
-              <ChevronUp size={20} /> Hide My Philosophy
-            </>
-          ) : (
-            <>
-              <ChevronDown size={20} /> Show My Philosophy
-            </>
-          )}
-        </button>
-        <AnimatePresence>
-          {showPhilosophy && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.5, ease: 'easeInOut' }}
-              className="text-gray-700 dark:text-gray-400 text-lg leading-relaxed border-l-4 border-blue-600 pl-4"
-            >
-              <p>
-                I believe technology should be empowering, intuitive, and secure. Whether working on the frontend, backend, or infrastructure layer, I strive to write code that&apos;s clean, tested, and maintainable.
-                <br />
-                I take security seriously from the very beginning of any project, building with a mindset that values both resilience and user trust. I&apos;m constantly learning, because the field is constantly evolving—and that&apos;s what excites me most about it.
+        {/* Ontario Skills Competition */}
+        <motion.div {...fadeUp(0.1)} className="mb-20">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-blue-400 tracking-widest uppercase mb-8">
+            <Trophy size={16} /> Recognition
+          </h3>
+          <div className="glass rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row gap-8 items-start border border-yellow-500/15 hover:border-yellow-500/30 transition-colors duration-300">
+            {/* Text */}
+            <div className="flex-1">
+              <div className="inline-flex items-center gap-2 text-yellow-400 text-xs font-bold tracking-widest uppercase bg-yellow-500/10 border border-yellow-500/20 px-3 py-1 rounded-full mb-4">
+                <Trophy size={12} /> Ontario Skills Competition
+              </div>
+              <h4 className="text-white font-bold text-xl mb-2">Coding — Ontario Skills Competition</h4>
+              <p className="text-slate-400 text-sm leading-relaxed max-w-lg">
+                Participated in the Ontario Skills Competition in the Coding category, competing against
+                top technical students from across the province. The competition tests real-world
+                programming ability, problem-solving under pressure, and software development skills.
               </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <p className="text-slate-500 text-xs mt-3">Province of Ontario · Skills Canada</p>
+            </div>
+            {/* Certificate */}
+            <div className="flex-shrink-0 w-full md:w-64">
+              <div className="relative rounded-xl overflow-hidden border border-yellow-500/20 shadow-lg shadow-yellow-500/5">
+                <Image
+                  src="/comp.png"
+                  alt="Ontario Skills Competition Certificate"
+                  width={320}
+                  height={240}
+                  className="w-full h-auto object-cover"
+                  style={{ display: 'block' }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
+              </div>
+              <p className="text-slate-600 text-[11px] text-center mt-2">Certificate of Participation</p>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Skills grid */}
+        <motion.div {...fadeUp(0.12)} className="mb-20">
+          <h3 className="text-sm font-semibold text-blue-400 tracking-widest uppercase mb-8">
+            Tech Stack
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {SKILL_CATEGORIES.map(({ label, skills }, i) => (
+              <motion.div
+                key={label}
+                {...fadeUp(i * 0.07)}
+                className="glass rounded-xl p-5 hover:border-blue-500/25 transition-colors duration-300"
+              >
+                <div className="text-xs font-bold text-blue-400 tracking-widest uppercase mb-3">
+                  {label}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="text-xs px-2.5 py-1 rounded-md bg-slate-800/70 text-slate-300 border border-slate-700/50 hover:border-blue-500/30 hover:text-blue-300 transition-colors duration-200"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Engineering principles */}
+        <motion.div {...fadeUp(0.15)}>
+          <h3 className="text-sm font-semibold text-blue-400 tracking-widest uppercase mb-8">
+            Engineering Principles
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {PRINCIPLES.map(({ icon, title, body }, i) => (
+              <motion.div
+                key={title}
+                {...fadeUp(i * 0.1)}
+                className="glass rounded-xl p-6 border-b-2 border-blue-500/20 hover:border-blue-500/50 transition-colors duration-300"
+              >
+                <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-4">
+                  {icon}
+                </div>
+                <h4 className="text-white font-semibold mb-2">{title}</h4>
+                <p className="text-slate-400 text-sm leading-relaxed">{body}</p>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
       </div>
     </section>
   );

@@ -1,66 +1,75 @@
 'use client';
 
-import { Github, Linkedin, Twitter, Mail } from 'lucide-react';
+import { Github, Linkedin, Mail } from 'lucide-react';
 
 export default function Footer() {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="bg-gray-100 dark:bg-gray-900 py-8 px-6 sm:px-12 lg:px-24 mt-24">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-        {/* Left - Navigation Links */}
-        <nav className="flex flex-wrap justify-center gap-6 text-gray-700 dark:text-gray-300 text-sm font-medium">
-          <a href="#about" className="hover:text-blue-600 transition">
-            About
-          </a>
-        
-          <a href="#projects" className="hover:text-blue-600 transition">
-            Projects
-          </a>
-          <a href="#contact" className="hover:text-blue-600 transition">
-            Contact
-          </a>
-        </nav>
+    <footer className="bg-[#050b18] border-t border-slate-800/50 py-12 px-6 sm:px-12 lg:px-24">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row justify-between items-start gap-10 mb-10">
 
-        {/* Right - Social Icons */}
-        <div className="flex gap-6 justify-center">
-          <a
-            href="https://github.com/YOUR_USERNAME"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
-          >
-            <Github size={24} />
-          </a>
-          <a
-            href="https://linkedin.com/in/YOUR_USERNAME"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
-          >
-            <Linkedin size={24} />
-          </a>
-          <a
-            href="https://twitter.com/YOUR_USERNAME"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Twitter"
-            className="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
-          >
-            <Twitter size={24} />
-          </a>
-          <a
-            href="mailto:your.email@example.com"
-            aria-label="Email"
-            className="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
-          >
-            <Mail size={24} />
-          </a>
+          {/* Brand */}
+          <div>
+            <div className="text-xl font-extrabold tracking-tight mb-1">
+              <span className="text-white">Mohammad</span>
+              <span className="text-gradient-blue font-semibold">.dev</span>
+            </div>
+            <p className="text-slate-500 text-sm">Full-Stack &amp; Backend Engineer</p>
+            <p className="text-slate-600 text-xs mt-1">McMaster University · Hamilton, ON</p>
+          </div>
+
+          {/* Nav */}
+          <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium">
+            {[
+              { label: 'About',     href: '#about' },
+              { label: 'Expertise', href: '#expertise' },
+              { label: 'Projects',  href: '#projects' },
+              { label: 'Contact',   href: '#contact' },
+              { label: 'Resume',    href: '/resume.pdf', external: true },
+            ].map(({ label, href, external }) => (
+              <a
+                key={label}
+                href={href}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                className="text-slate-400 hover:text-blue-400 transition-colors duration-200"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Socials */}
+          <div className="flex gap-5">
+            {[
+              { href: 'https://github.com/mohamadAlhawameda',                   label: 'GitHub',   icon: <Github   size={20} /> },
+              { href: 'https://www.linkedin.com/in/mohammad-alhawamdeh/',        label: 'LinkedIn', icon: <Linkedin size={20} /> },
+              { href: 'mailto:alhawameda4@gmail.com',                            label: 'Email',    icon: <Mail     size={20} /> },
+            ].map(({ href, label, icon }) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith('mailto') ? undefined : '_blank'}
+                rel={href.startsWith('mailto') ? undefined : 'noopener noreferrer'}
+                aria-label={label}
+                className="text-slate-500 hover:text-blue-400 transition-colors duration-200"
+              >
+                {icon}
+              </a>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div className="mt-8 text-center text-gray-600 dark:text-gray-400 text-xs">
-        &copy; {new Date().getFullYear()} Mia Ahmad. All rights reserved.
+        <div className="border-t border-slate-800/50 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-slate-600 text-xs">
+            &copy; {year} Mohammad Alhawamdeh. All rights reserved.
+          </p>
+          <p className="text-slate-700 text-xs">
+            Built with Next.js · Deployed on Vercel
+          </p>
+        </div>
       </div>
     </footer>
   );
