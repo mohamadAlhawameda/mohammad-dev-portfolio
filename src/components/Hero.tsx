@@ -215,7 +215,7 @@ export default function Hero() {
               View Projects <Code2 size={15} />
             </a>
             <a
-              href="/resume.pdf"
+              href="/MohammadAlhawamdeh.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 glass border border-slate-700/60 hover:border-slate-500 text-slate-300 hover:text-white px-7 py-3 rounded-full font-semibold transition-all duration-300"

@@ -110,7 +110,7 @@ export default function Navbar() {
             );
           })}
           <a
-            href="/resume.pdf"
+            href="/MohammadAlhawamdeh.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="ml-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-blue-500/40 text-blue-400 hover:bg-blue-500/10 hover:border-blue-400 transition-all duration-200 text-sm font-semibold"
@@ -166,7 +166,7 @@ export default function Navbar() {
                   </a>
                 ))}
                 <a
-                  href="/resume.pdf"
+                  href="/MohammadAlhawamdeh.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-2 px-4 py-3 rounded-xl font-semibold text-blue-400 border border-blue-500/30 text-center hover:bg-blue-500/10 transition-colors"

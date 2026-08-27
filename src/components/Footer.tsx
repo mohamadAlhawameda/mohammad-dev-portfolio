@@ -27,7 +27,7 @@ export default function Footer() {
               { label: 'Expertise', href: '#expertise' },
               { label: 'Projects',  href: '#projects' },
               { label: 'Contact',   href: '#contact' },
-              { label: 'Resume',    href: '/resume.pdf', external: true },
+              { label: 'Resume',    href: '/MohammadAlhawamdeh.pdf', external: true },
             ].map(({ label, href, external }) => (
               <a
                 key={label}
