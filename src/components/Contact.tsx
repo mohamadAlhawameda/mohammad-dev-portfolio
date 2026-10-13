@@ -1,204 +1,295 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Phone, Linkedin, Github, Send, Calendar, MessageSquare } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowUpRight, Calendar, Check, Copy, X } from "lucide-react";
+import { site } from "@/lib/site";
+import { Decrypt } from "./Decrypt";
+
+const fields = [
+  {
+    name: "name",
+    label: "Name",
+    placeholder: "Alex Taylor",
+    autoComplete: "name",
+    maxLength: 150,
+  },
+  {
+    name: "email",
+    label: "Email",
+    placeholder: "alex@company.com",
+    autoComplete: "email",
+    maxLength: 254,
+    type: "email",
+  },
+  {
+    name: "subject",
+    label: "Subject",
+    placeholder: "A role, a project, an idea",
+    maxLength: 200,
+  },
+] as const;
+
+type FormState = {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+};
 
 export default function Contact() {
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [calendlyOpen, setCalendlyOpen] = useState(false);
+  const [form, setForm] = useState<FormState>({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [meetingOpen, setMeetingOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  useEffect(() => {
+    if (!meetingOpen) return;
+    dialogRef.current?.showModal();
+    document.documentElement.classList.add("menu-lock");
+    return () => document.documentElement.classList.remove("menu-lock");
+  }, [meetingOpen]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatus('loading');
-    setErrorMessage('');
+  useEffect(() => {
+    const open = () => setMeetingOpen(true);
+    window.addEventListener("meeting:open", open);
+    return () => window.removeEventListener("meeting:open", open);
+  }, []);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "loading") return;
+    setStatus("loading");
+    setErrorMessage("");
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
       });
-      if (res.ok) {
-        setStatus('success');
-        setFormData({ name: '', email: '', subject: '', message: '' });
-      } else {
-        const data = await res.json();
-        setErrorMessage(data.error || 'Something went wrong');
-        setStatus('error');
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(
+          data.error ||
+            "Your message could not be sent. Please try again or email me directly.",
+        );
       }
-    } catch {
-      setErrorMessage('Network error — please try again');
-      setStatus('error');
+      setStatus("success");
+      setForm({ name: "", email: "", subject: "", message: "" });
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Please try again or email me directly.",
+      );
+      setStatus("error");
     }
-  };
+  }
 
-  const inputClass =
-    'w-full px-4 py-3 rounded-xl bg-slate-800/60 border border-slate-700/60 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 transition-all duration-200 text-sm';
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${site.email}`;
+    }
+  }
+
+  function closeMeeting() {
+    dialogRef.current?.close();
+    setMeetingOpen(false);
+  }
 
   return (
-    <section id="contact" className="relative py-28 bg-[#0a0f1e] px-6 sm:px-12 lg:px-24 overflow-hidden">
-      {/* Ambient */}
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-600/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-0 left-0 w-72 h-72 bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
+    <section id="contact" className="section contact">
+      <div className="shell">
+        <header className="section-head" data-reveal>
+          <p className="kicker">
+            <Decrypt text="Contact" />
+          </p>
+          <h2 className="display display-xl">
+            Let&apos;s <em>talk.</em>
+          </h2>
+        </header>
 
-      <div className="max-w-6xl mx-auto">
-
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.65, ease: 'easeOut' as const }}
-          className="flex items-center gap-3 mb-6"
-        >
-          <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400">
-            <MessageSquare size={22} />
-          </div>
-          <h2 className="text-4xl font-extrabold text-white">Get In Touch</h2>
-          <div className="flex-1 h-px bg-gradient-to-r from-blue-500/30 to-transparent ml-4" />
-        </motion.div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.08, duration: 0.6, ease: 'easeOut' as const }}
-          className="text-slate-400 text-lg max-w-xl mb-10"
-        >
-          Open to full-time roles, contract work, and interesting projects. Let&apos;s talk.
-        </motion.p>
-
-        {/* Schedule button */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.12, duration: 0.6, ease: 'easeOut' as const }}
-          className="mb-12"
-        >
-          <button
-            onClick={() => setCalendlyOpen(true)}
-            className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-3 rounded-full shadow-lg shadow-emerald-700/25 hover:shadow-emerald-500/30 transition-all duration-300"
-          >
-            <Calendar size={18} /> Schedule a Meeting
-          </button>
-        </motion.div>
-
-        <div className="flex flex-col md:flex-row gap-12">
-
-          {/* Contact info */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.15, duration: 0.65, ease: 'easeOut' as const }}
-            className="md:w-1/3 space-y-6"
-          >
-            <p className="text-slate-400 leading-relaxed text-sm">
-              Whether you have a role in mind, a project to discuss, or just want to connect — my inbox is open.
+        <div className="contact-layout">
+          <div className="contact-info" data-reveal>
+            <p className="contact-lede">
+              For engineering roles, client projects, or a conversation about my
+              work, send me a message or book a call.
             </p>
-            <div className="space-y-4">
-              {[
-                { icon: <Mail size={18} />,    href: 'mailto:alhawameda4@gmail.com',                         label: 'alhawameda4@gmail.com' },
-                { icon: <Phone size={18} />,   href: 'tel:+16477394894',                                     label: '+1 (647) 739-4894' },
-                { icon: <Linkedin size={18} />, href: 'https://linkedin.com/in/mohammad-alhawamdeh',          label: 'linkedin.com/in/mohammad-alhawamdeh' },
-                { icon: <Github size={18} />,  href: 'https://github.com/mohamadAlhawameda',                 label: 'github.com/mohamadAlhawameda' },
-              ].map(({ icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="flex items-center gap-3 text-slate-400 hover:text-blue-400 transition-colors duration-200 text-sm"
-                >
-                  <span className="text-blue-400 flex-shrink-0">{icon}</span>
-                  {label}
-                </a>
-              ))}
-            </div>
-          </motion.div>
 
-          {/* Form */}
-          <motion.form
-            onSubmit={handleSubmit}
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2, duration: 0.65, ease: 'easeOut' as const }}
-            className="md:w-2/3 flex flex-col gap-4 glass rounded-2xl p-8"
-            noValidate
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input type="text" name="name" placeholder="Your Name" className={inputClass} required value={formData.name} onChange={handleChange} />
-              <input type="email" name="email" placeholder="Your Email" className={inputClass} required value={formData.email} onChange={handleChange} />
+            <div className="contact-email-row">
+              <a href={`mailto:${site.email}`} className="contact-email">
+                {site.email}
+              </a>
+              <button
+                className="btn-icon"
+                onClick={copyEmail}
+                aria-label="Copy email address"
+              >
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+              </button>
+              <span className="copy-toast" aria-live="polite">
+                {copied ? "Copied" : ""}
+              </span>
             </div>
-            <input type="text" name="subject" placeholder="Subject" className={inputClass} required value={formData.subject} onChange={handleChange} />
-            <textarea name="message" rows={6} placeholder="Your Message" className={`${inputClass} resize-none`} required value={formData.message} onChange={handleChange} />
 
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              type="submit"
-              disabled={status === 'loading'}
-              className={`inline-flex items-center justify-center gap-2 font-semibold rounded-xl px-6 py-3 transition-all duration-300 shadow-lg ${
-                status === 'loading'
-                  ? 'bg-blue-700 cursor-not-allowed text-white/70'
-                  : 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-700/25 hover:shadow-blue-500/30'
-              }`}
+            <dl className="contact-lines">
+              <div>
+                <dt>Phone</dt>
+                <dd>
+                  <a href={site.phoneHref}>{site.phone}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>LinkedIn</dt>
+                <dd>
+                  <a
+                    href={site.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    mohammad-alhawamdeh <ArrowUpRight size={12} />
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>GitHub</dt>
+                <dd>
+                  <a
+                    href={site.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    mohamadAlhawameda <ArrowUpRight size={12} />
+                  </a>
+                </dd>
+              </div>
+            </dl>
+
+            <button
+              className="meeting-card"
+              onClick={() => setMeetingOpen(true)}
             >
-              {status === 'loading' ? 'Sending…' : 'Send Message'} <Send size={16} />
-            </motion.button>
+              <Calendar size={18} />
+              <span>
+                <strong>Prefer to talk?</strong>
+                <small>Book a 30-minute call</small>
+              </span>
+              <ArrowUpRight size={18} />
+            </button>
+          </div>
 
-            {status === 'success' && (
-              <p className="text-emerald-400 text-sm font-medium">Message sent — I&apos;ll get back to you soon.</p>
-            )}
-            {status === 'error' && (
-              <p className="text-red-400 text-sm font-medium">Error: {errorMessage}</p>
-            )}
-          </motion.form>
+          <form className="contact-form" onSubmit={handleSubmit} data-reveal>
+            {fields.map((field) => (
+              <div className="field" key={field.name}>
+                <label htmlFor={`contact-${field.name}`}>{field.label}</label>
+                <input
+                  id={`contact-${field.name}`}
+                  name={field.name}
+                  type={"type" in field ? field.type : "text"}
+                  autoComplete={
+                    "autoComplete" in field ? field.autoComplete : undefined
+                  }
+                  placeholder={field.placeholder}
+                  maxLength={field.maxLength}
+                  required
+                  value={form[field.name]}
+                  onChange={(event) =>
+                    setForm({ ...form, [field.name]: event.target.value })
+                  }
+                />
+              </div>
+            ))}
+            <div className="field">
+              <label htmlFor="contact-message">Message</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows={4}
+                placeholder="A few details to get us started"
+                required
+                maxLength={10000}
+                value={form.message}
+                onChange={(event) =>
+                  setForm({ ...form, message: event.target.value })
+                }
+              />
+            </div>
+            <div className="form-foot">
+              <div
+                className="form-status"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                {status === "success" && (
+                  <p className="form-success">
+                    Thank you. I&apos;ll be in touch soon.
+                  </p>
+                )}
+                {status === "error" && (
+                  <p className="form-error">{errorMessage}</p>
+                )}
+              </div>
+              <button
+                className="btn btn-primary"
+                type="submit"
+                disabled={status === "loading"}
+              >
+                {status === "loading" ? "Sending…" : "Send message"}
+                <ArrowUpRight size={16} />
+              </button>
+            </div>
+          </form>
         </div>
       </div>
 
-      {/* Calendly Modal */}
-      <AnimatePresence>
-        {calendlyOpen && (
-          <motion.div
-            className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setCalendlyOpen(false)}
+      <dialog
+        ref={dialogRef}
+        className="meeting-dialog"
+        aria-labelledby="meeting-title"
+        onClose={() => setMeetingOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeMeeting();
+        }}
+      >
+        <div className="meeting-head">
+          <h3 id="meeting-title">Book a call</h3>
+          <button
+            autoFocus
+            onClick={closeMeeting}
+            className="btn-icon"
+            aria-label="Close meeting scheduler"
           >
-            <motion.div
-              initial={{ scale: 0.92, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.92, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="glass rounded-2xl p-4 w-full max-w-3xl shadow-2xl relative"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                onClick={() => setCalendlyOpen(false)}
-                className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-slate-700/60 text-slate-300 hover:text-white hover:bg-slate-600 transition-colors text-lg font-bold"
-                aria-label="Close"
-              >
-                ×
-              </button>
-              <iframe
-                src="https://calendly.com/websolarch/30min"
-                className="w-full h-[500px] sm:h-[600px] rounded-xl"
-                frameBorder="0"
-              />
-            </motion.div>
-          </motion.div>
+            <X size={18} />
+          </button>
+        </div>
+        {meetingOpen && (
+          <iframe
+            src={site.calendly}
+            title="Schedule a 30-minute meeting with Mohammad"
+            className="meeting-frame"
+          />
         )}
-      </AnimatePresence>
+        <a
+          href={site.calendly}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="meeting-fallback"
+        >
+          Open the scheduler in a new tab <ArrowUpRight size={13} />
+        </a>
+      </dialog>
     </section>
   );
 }

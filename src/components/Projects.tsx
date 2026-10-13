@@ -1,307 +1,419 @@
-'use client';
+import Image from "next/image";
+import { ArrowUpRight, Github, Plus } from "lucide-react";
+import { projectsData, type Project } from "@/lib/projects";
+import { Decrypt } from "./Decrypt";
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Github, Code2, Globe } from 'lucide-react';
+const featuredOrder = [1, 8, 6, 7];
 
-type ProjectType = 'Full-Stack' | 'Backend' | 'Systems' | 'Frontend' | 'Freelance';
+const contributions: Record<number, string[]> = {
+  1: [
+    "AI-assisted writing through the OpenAI API",
+    "Live editor with preview and PDF export",
+    "Express API with persistent MongoDB storage",
+  ],
+  6: [
+    "Client work from first consultation to delivery",
+    "Cloud deployment, domains, SSL, Nginx and PM2",
+    "Technical SEO and ongoing maintenance",
+  ],
+  8: [
+    "Map and searchable listings for housing, jobs, education, mental health and legal support",
+    "User accounts and profiles, with encryption and security built in",
+    "AI chatbot in progress to guide people to the right services",
+  ],
+  7: [
+    "Organizer, buyer and admin permissions",
+    "Event, ticket and order data model in PostgreSQL",
+    "JWT and OAuth sign-in, Stripe payments, AWS deployment",
+  ],
+};
 
-interface Project {
-  id: number;
-  title: string;
-  type: ProjectType;
-  status?: 'In Development' | 'Live' | 'Completed';
-  description: string;
-  detail: string;
-  techStack: string[];
-  repoUrl?: string;
-  liveUrl?: string;
-  featured?: boolean;
+const screenshots: Record<
+  number,
+  { src: string; alt: string; caption: string }
+> = {
+  1: {
+    src: "/rolevant-preview.jpg",
+    alt: "Homepage of Rolevant AI, the resume builder and scanner",
+    caption: "Rolevant AI, live application",
+  },
+  6: {
+    src: "/websolarch-preview.jpg",
+    alt: "Homepage of WebSolArch, the Toronto web development studio",
+    caption: "websolarch.com, live site",
+  },
+};
+
+function ArchitectureFigure() {
+  const nodes = [
+    { x: 85, label: "Next.js", sub: "Client" },
+    { x: 250, label: "Node · Express", sub: "API" },
+    { x: 415, label: "PostgreSQL", sub: "Data" },
+  ];
+  const services = [
+    { x: 150, label: "JWT / OAuth" },
+    { x: 250, label: "Stripe" },
+    { x: 350, label: "AWS" },
+  ];
+  return (
+    <svg
+      viewBox="0 0 500 300"
+      className="arch"
+      role="img"
+      aria-label="Plicketz architecture: Next.js client, Node and Express API, PostgreSQL database, with JWT and OAuth, Stripe, and AWS"
+    >
+      <text x="24" y="34" className="arch-title">
+        Plicketz
+      </text>
+      <text x="476" y="34" className="arch-meta" textAnchor="end">
+        IN DEVELOPMENT
+      </text>
+      <path d="M145 120 H190 M310 120 H355" className="arch-wire" />
+      {services.map(({ x }) => (
+        <path
+          key={x}
+          d={`M250 150 V190 H${x} V215`}
+          className="arch-wire arch-wire-dim"
+        />
+      ))}
+      {nodes.map(({ x, label, sub }) => (
+        <g key={label}>
+          <rect
+            x={x - 60}
+            y="92"
+            width="120"
+            height="56"
+            className="arch-node"
+          />
+          <text x={x} y="114" className="arch-sub">
+            {sub.toUpperCase()}
+          </text>
+          <text x={x} y="134" className="arch-label">
+            {label}
+          </text>
+        </g>
+      ))}
+      {services.map(({ x, label }) => (
+        <g key={label}>
+          <rect
+            x={x - 44}
+            y="215"
+            width="88"
+            height="30"
+            className="arch-service"
+          />
+          <text x={x} y="234" className="arch-sub arch-service-text">
+            {label}
+          </text>
+        </g>
+      ))}
+      {[0, 1.1].map((delay) => (
+        <circle key={delay} r="3" className="arch-packet">
+          <animateMotion
+            dur="2.2s"
+            begin={`${delay}s`}
+            repeatCount="indefinite"
+            path="M145 120 H355"
+          />
+        </circle>
+      ))}
+    </svg>
+  );
 }
 
-const TYPE_COLORS: Record<ProjectType, string> = {
-  'Full-Stack': 'text-blue-400   bg-blue-500/10   border-blue-500/25',
-  'Backend':    'text-cyan-400   bg-cyan-500/10   border-cyan-500/25',
-  'Systems':    'text-purple-400 bg-purple-500/10 border-purple-500/25',
-  'Frontend':   'text-emerald-400 bg-emerald-500/10 border-emerald-500/25',
-  'Freelance':  'text-orange-400 bg-orange-500/10 border-orange-500/25',
+function WraparoundFigure() {
+  const pins = [
+    { x: 70, y: 150 },
+    { x: 150, y: 108 },
+    { x: 238, y: 168, active: true },
+    { x: 118, y: 228 },
+    { x: 252, y: 238 },
+  ];
+  const listings = [
+    { y: 96, cat: "HOUSING", name: "Housing support", km: "0.8 km" },
+    {
+      y: 140,
+      cat: "MENTAL HEALTH",
+      name: "Counselling",
+      km: "1.4 km",
+      active: true,
+    },
+    { y: 184, cat: "LEGAL", name: "Legal aid", km: "2.1 km" },
+  ];
+  return (
+    <svg
+      viewBox="0 0 500 300"
+      className="arch"
+      role="img"
+      aria-label="Illustration of Wraparound 360: a map with support service pins next to searchable listings and an AI assistant"
+    >
+      <text x="24" y="34" className="arch-title">
+        Wraparound 360
+      </text>
+      <text x="476" y="34" className="arch-meta" textAnchor="end">
+        IN DEVELOPMENT
+      </text>
+
+      <rect
+        x="24"
+        y="52"
+        width="270"
+        height="224"
+        rx="4"
+        className="wrap-map"
+      />
+      <path
+        d="M24 124 H294 M24 204 H294 M92 52 V276 M204 52 V276 M24 258 L160 142 L294 96"
+        className="wrap-street"
+      />
+      <path d="M24 82 C 100 104, 170 58, 294 76" className="wrap-river" />
+      {pins.map(({ x, y, active }) => (
+        <g key={`${x}-${y}`}>
+          {active && (
+            <circle cx={x} cy={y} r="6" className="wrap-pulse">
+              <animate
+                attributeName="r"
+                values="6;20"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+              <animate
+                attributeName="opacity"
+                values="0.7;0"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+            </circle>
+          )}
+          <circle
+            cx={x}
+            cy={y}
+            r={active ? 6 : 4.5}
+            className={active ? "wrap-pin is-active" : "wrap-pin"}
+          />
+        </g>
+      ))}
+
+      <rect
+        x="310"
+        y="52"
+        width="166"
+        height="30"
+        rx="15"
+        className="wrap-search"
+      />
+      <text x="326" y="71" className="wrap-text">
+        Search support near you
+      </text>
+      {listings.map(({ y, cat, name, km, active }) => (
+        <g key={cat}>
+          <rect
+            x="310"
+            y={y}
+            width="166"
+            height="36"
+            rx="3"
+            className={active ? "wrap-card is-active" : "wrap-card"}
+          />
+          <text x="322" y={y + 14} className="wrap-cat">
+            {cat}
+          </text>
+          <text x="322" y={y + 28} className="wrap-name">
+            {name}
+          </text>
+          <text x="466" y={y + 28} className="wrap-text" textAnchor="end">
+            {km}
+          </text>
+        </g>
+      ))}
+
+      <rect
+        x="310"
+        y="232"
+        width="166"
+        height="44"
+        rx="10"
+        className="wrap-chat"
+      />
+      <text x="324" y="250" className="wrap-cat">
+        AI ASSISTANT
+      </text>
+      <text x="324" y="266" className="wrap-text">
+        Coming soon
+      </text>
+      {[0, 1, 2].map((i) => (
+        <circle key={i} cx={446 + i * 9} cy="254" r="2.2" className="wrap-dot">
+          <animate
+            attributeName="opacity"
+            values="0.25;1;0.25"
+            dur="1.2s"
+            begin={`${i * 0.2}s`}
+            repeatCount="indefinite"
+          />
+        </circle>
+      ))}
+    </svg>
+  );
+}
+
+const figures: Record<number, { figure: React.ReactNode; caption: string }> = {
+  7: {
+    figure: <ArchitectureFigure />,
+    caption: "Plicketz, planned architecture",
+  },
+  8: {
+    figure: <WraparoundFigure />,
+    caption: "Wraparound 360, map discovery (illustration)",
+  },
 };
 
-const projectsData: Project[] = [
-  {
-    id: 7,
-    title: 'Plicketz',
-    type: 'Full-Stack',
-    status: 'In Development',
-    featured: true,
-    description:
-      'A full-stack event ticketing platform built from the ground up — covering every layer of the software stack.',
-    detail:
-      'Plicketz is a real-world ticketing platform I am actively architecting and building. The scope covers the complete engineering stack: Next.js frontend, Node.js/Express REST API, JWT + OAuth authentication with role-based permissions (organizer/buyer/admin), PostgreSQL relational data model for events, tickets, and orders, Stripe payment integration, AWS deployment, and security hardening throughout. Every design decision in this project reflects real production software thinking — not just making it work, but making it reliable, secure, and scalable.',
-    techStack: ['Next.js', 'Node.js', 'Express', 'PostgreSQL', 'JWT', 'Stripe', 'AWS', 'TypeScript'],
-  },
-  {
-    id: 1,
-    title: 'Resume AI Builder',
-    type: 'Full-Stack',
-    status: 'Live',
-    description:
-      'SaaS application for AI-powered resume generation with real-time editing and live preview.',
-    detail:
-      'Built a full-stack SaaS product with Next.js and a Node.js/Express backend. Integrated OpenAI API for intelligent content generation, MongoDB for user sessions and persistent storage, and deployed to Vercel with environment-based configuration. Includes PDF export, live preview, and a clean editor experience.',
-    techStack: ['Next.js', 'Node.js', 'Express', 'MongoDB', 'OpenAI API'],
-    repoUrl: 'https://github.com/mohamadAlhawameda/resume-ai-builder',
-    liveUrl: 'https://resume-ai-builder-mu.vercel.app/',
-  },
-  {
-    id: 6,
-    title: 'WebSolArch — Freelance Agency',
-    type: 'Freelance',
-    status: 'Live',
-    description:
-      'Founded and operated a freelance digital agency, helping businesses grow through custom websites, SEO, and digital strategy.',
-    detail:
-      'Managed the full client lifecycle: consultation, UI/UX design, development, and delivery. Built professional websites for business clients using Next.js and TypeScript, deployed to AWS EC2 with Nginx reverse proxy, SSL certificate configuration, and custom domain setup. Provided SEO optimization and digital branding to help clients attract more customers and improve their online presence. All infrastructure managed independently — from DNS to process management with PM2.',
-    techStack: ['Next.js', 'TypeScript', 'AWS EC2', 'Nginx', 'Nodemailer', 'Tailwind CSS', 'SEO'],
-    liveUrl: 'https://www.websolarch.com/',
-  },
-  {
-    id: 2,
-    title: 'Grade Submission API',
-    type: 'Backend',
-    status: 'Completed',
-    description:
-      'REST API for academic grade management with JWT authentication and role-based access control.',
-    detail:
-      'Designed and built a stateless REST API with Spring Boot and Spring Security. Implements JWT-based authentication, role-based authorization (admin / instructor / student), input validation, structured exception handling, and a clean layered architecture — Controller → Service → Repository. Follows REST conventions throughout.',
-    techStack: ['Java', 'Spring Boot', 'Spring Security', 'JWT', 'PostgreSQL'],
-    repoUrl: 'https://github.com/mohamadAlhawameda/Grade-Submission',
-  },
-  {
-    id: 3,
-    title: 'Encrypted Chat App',
-    type: 'Systems',
-    status: 'Completed',
-    description:
-      'Real-time encrypted chat system built on Python socket programming with end-to-end SSL/TLS.',
-    detail:
-      'Built from the transport layer up using raw Python sockets over TCP with a custom application protocol. Implemented end-to-end SSL/TLS encryption, concurrent client handling via threading, and a Django backend for session management. No framework-level socket abstractions — full lifecycle management of the socket connection.',
-    techStack: ['Python', 'Django', 'Socket Programming', 'SSL/TLS', 'Threading'],
-    repoUrl: 'https://github.com/mohamadAlhawameda/Client-Server-Chat-application',
-  },
-  {
-    id: 4,
-    title: 'Workout Tracker',
-    type: 'Frontend',
-    status: 'Completed',
-    description:
-      'Geolocation-based fitness tracking app with interactive maps and OOP-driven architecture.',
-    detail:
-      'Built with vanilla JavaScript using an OOP class hierarchy for workout types (Running, Cycling). Integrates the Geolocation API for live position, Leaflet.js for interactive map rendering and route markers, and localStorage for persistence — demonstrating core JavaScript patterns without framework overhead.',
-    techStack: ['JavaScript', 'Leaflet.js', 'Geolocation API', 'OOP', 'localStorage'],
-    repoUrl: 'https://github.com/mohamadAlhawameda/Workout-Tracker-Application',
-  },
-  {
-    id: 5,
-    title: 'CareTrack Network',
-    type: 'Full-Stack',
-    status: 'Completed',
-    description:
-      'Healthcare network management system with relational data models, full CRUD, and clean MVC architecture.',
-    detail:
-      'Built with ASP.NET MVC and Entity Framework Code-First for a multi-entity healthcare platform. Full CRUD operations across patients, providers, and facilities with relational integrity, database migrations, and clean separation between controller logic, business rules, and data access.',
-    techStack: ['C#', 'ASP.NET MVC', 'Entity Framework', 'SQL Server', 'Razor'],
-    repoUrl: 'https://github.com/mohamadAlhawameda/CareTrack-Network',
-  },
-];
+function StatusBadge({ status }: { status?: Project["status"] }) {
+  if (!status) return null;
+  return (
+    <span className={`status status-${status.split(" ")[0].toLowerCase()}`}>
+      <span className="status-dot" aria-hidden="true" />
+      {status}
+    </span>
+  );
+}
 
-const STATUS_COLORS: Record<string, string> = {
-  'In Development': 'text-amber-400  bg-amber-500/10  border-amber-500/30',
-  'Live':           'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
-  'Completed':      'text-slate-400  bg-slate-700/30   border-slate-600/30',
-};
-
-const allTags = Array.from(new Set(projectsData.flatMap((p) => p.techStack))).sort();
-
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 28 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
-  transition: { delay, duration: 0.6, ease: 'easeOut' as const },
-});
+function Links({ project }: { project: Project }) {
+  return (
+    <div className="case-links">
+      {project.liveUrl && (
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link-gold"
+        >
+          Visit site <ArrowUpRight size={15} />
+        </a>
+      )}
+      {project.repoUrl && (
+        <a
+          href={project.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link-quiet"
+        >
+          <Github size={15} /> Source code
+        </a>
+      )}
+    </div>
+  );
+}
 
 export default function Projects() {
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [expanded, setExpanded]       = useState<number | null>(null);
-
-  const filtered = selectedTag
-    ? projectsData.filter((p) => p.techStack.includes(selectedTag))
-    : projectsData;
+  const featured = featuredOrder
+    .map((id) => projectsData.find((project) => project.id === id))
+    .filter((project): project is Project => Boolean(project));
+  const archive = projectsData.filter(
+    (project) => !featuredOrder.includes(project.id),
+  );
 
   return (
-    <section
-      id="projects"
-      className="relative py-28 bg-[#0a0f1e] px-6 sm:px-12 lg:px-24 overflow-hidden"
-    >
-      <div className="absolute top-0 right-0 w-96 h-96 bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-600/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto">
-
-        {/* Header */}
-        <motion.div {...fadeUp(0)} className="flex items-center gap-3 mb-6">
-          <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400">
-            <Code2 size={22} />
+    <section id="work" className="section work">
+      <div className="shell">
+        <header className="section-head section-head-split" data-reveal>
+          <div>
+            <p className="kicker">
+              <Decrypt text="Selected work" />
+            </p>
+            <h2 className="display">
+              Four projects,
+              <br />
+              <em>in detail.</em>
+            </h2>
           </div>
-          <h2 className="text-4xl font-extrabold text-white">Projects</h2>
-          <div className="flex-1 h-px bg-gradient-to-r from-blue-500/30 to-transparent ml-4" />
-        </motion.div>
+          <p className="section-intro">
+            A live AI product, a support platform for underserved communities,
+            the client studio I co-founded, and a ticketing platform I&apos;m
+            building now.
+          </p>
+        </header>
 
-        <motion.p {...fadeUp(0.07)} className="text-slate-400 text-lg max-w-2xl mb-12">
-          Backend systems, full-stack products, freelance work, and ongoing builds — across multiple stacks and layers.
-        </motion.p>
+        <div className="cases">
+          {featured.map((project, i) => {
+            const shot = screenshots[project.id];
+            return (
+              <article
+                className={`case ${i % 2 ? "case-flip" : ""}`}
+                key={project.id}
+                data-reveal
+              >
+                <figure className="case-media">
+                  <div className="case-frame">
+                    {shot ? (
+                      <div className="case-shot">
+                        <Image
+                          src={shot.src}
+                          alt={shot.alt}
+                          width={1280}
+                          height={720}
+                          sizes="(max-width: 900px) 92vw, 640px"
+                        />
+                      </div>
+                    ) : (
+                      figures[project.id]?.figure
+                    )}
+                  </div>
+                  <figcaption className="case-caption">
+                    {shot ? shot.caption : figures[project.id]?.caption}
+                  </figcaption>
+                </figure>
 
-        {/* Tag filter */}
-        <motion.div {...fadeUp(0.1)} className="mb-10 flex flex-wrap gap-2">
-          <button
-            onClick={() => setSelectedTag(null)}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all duration-200 ${
-              selectedTag === null
-                ? 'bg-blue-600 border-blue-600 text-white'
-                : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-200'
-            }`}
-          >
-            All
-          </button>
-          {allTags.map((tag) => (
-            <button
-              key={tag}
-              onClick={() => setSelectedTag(tag)}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all duration-200 ${
-                selectedTag === tag
-                  ? 'bg-blue-600 border-blue-600 text-white'
-                  : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-200'
-              }`}
-            >
-              {tag}
-            </button>
-          ))}
-        </motion.div>
-
-        {/* Cards */}
-        <motion.div
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08 } } }}
-        >
-          <AnimatePresence>
-            {filtered.map((project) => {
-              const isExpanded = expanded === project.id;
-              const isFeatured = project.featured;
-
-              return (
-                <motion.div
-                  key={project.id}
-                  layout
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 24 }}
-                  transition={{ duration: 0.45 }}
-                  className={`group relative glass rounded-2xl p-6 flex flex-col transition-all duration-300 overflow-hidden
-                    ${isFeatured
-                      ? 'border-blue-500/30 hover:border-blue-400/50 hover:shadow-xl hover:shadow-blue-500/10 sm:col-span-2 lg:col-span-1'
-                      : 'hover:border-blue-500/20 hover:shadow-xl hover:shadow-blue-500/5'
-                    }`}
-                >
-                  {/* Featured glow */}
-                  {isFeatured && (
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 pointer-events-none" />
-                  )}
-
-                  {/* Shimmer on hover */}
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none shimmer-line" />
-
-                  {/* Badges row */}
-                  <div className="flex items-center gap-2 mb-4 flex-wrap">
-                    <span className={`text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full border ${TYPE_COLORS[project.type]}`}>
-                      {project.type}
+                <div className="case-body">
+                  <div className="case-index">
+                    <span className="case-number">0{i + 1}</span>
+                    <span className="case-type">
+                      {project.type === "Freelance"
+                        ? "Client studio"
+                        : project.type}
                     </span>
-                    {project.status && (
-                      <span className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border ${STATUS_COLORS[project.status]}`}>
-                        {project.status === 'In Development' && <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 mr-1 animate-pulse" />}
-                        {project.status === 'Live' && <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1 animate-pulse" />}
-                        {project.status}
-                      </span>
-                    )}
+                    <StatusBadge status={project.status} />
                   </div>
-
-                  <h3 className="text-lg font-bold text-white mb-2 group-hover:text-blue-300 transition-colors duration-200">
-                    {project.title}
-                  </h3>
-
-                  <p className="text-slate-400 text-sm leading-relaxed mb-3 flex-1">
-                    {project.description}
-                  </p>
-
-                  {/* Expandable detail */}
-                  <AnimatePresence>
-                    {isExpanded && (
-                      <motion.p
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.35 }}
-                        className="text-slate-400 text-sm leading-relaxed mb-3 border-l-2 border-blue-500/40 pl-3 overflow-hidden"
-                      >
-                        {project.detail}
-                      </motion.p>
-                    )}
-                  </AnimatePresence>
-
-                  <button
-                    onClick={() => setExpanded(isExpanded ? null : project.id)}
-                    className="text-xs text-blue-400 hover:text-blue-300 font-semibold mb-4 text-left transition-colors"
-                  >
-                    {isExpanded ? '↑ Show less' : '↓ Engineering details'}
-                  </button>
-
-                  {/* Tech tags */}
-                  <div className="flex flex-wrap gap-1.5 mb-5">
-                    {project.techStack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="text-[11px] px-2 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700/50"
-                      >
-                        {tech}
-                      </span>
+                  <h3 className="case-title">{project.title}</h3>
+                  <p className="case-desc">{project.description}</p>
+                  <ul className="case-points">
+                    {(contributions[project.id] ?? []).map((point) => (
+                      <li key={point}>{point}</li>
                     ))}
-                  </div>
+                  </ul>
+                  <p className="case-tools">{project.techStack.join(" · ")}</p>
+                  <Links project={project} />
+                </div>
+              </article>
+            );
+          })}
+        </div>
 
-                  {/* Links */}
-                  <div className="flex gap-4 mt-auto pt-4 border-t border-slate-800/60">
-                    {project.repoUrl && (
-                      <a href={project.repoUrl} target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors text-xs font-semibold">
-                        <Github size={14} /> Code
-                      </a>
-                    )}
-                    {project.liveUrl && (
-                      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 transition-colors text-xs font-semibold">
-                        <Globe size={14} /> Live Site
-                      </a>
-                    )}
-                    {!project.repoUrl && !project.liveUrl && (
-                      <span className="text-slate-600 text-xs italic">Repository coming soon</span>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </motion.div>
+        <div className="archive" data-reveal>
+          <div className="archive-head">
+            <h3>More projects</h3>
+            <span>Select a project to read more</span>
+          </div>
+          {archive.map((project) => (
+            <details className="archive-row" key={project.id}>
+              <summary>
+                <span className="archive-title">{project.title}</span>
+                <span className="archive-type hide-sm">{project.type}</span>
+                <span className="archive-stack hide-md">
+                  {project.techStack.slice(0, 3).join(" · ")}
+                </span>
+                <span className="archive-toggle" aria-hidden="true">
+                  <Plus size={16} />
+                </span>
+              </summary>
+              <div className="archive-detail">
+                <p className="archive-lede">{project.description}</p>
+                <p>{project.detail}</p>
+                <p className="case-tools">{project.techStack.join(" · ")}</p>
+                <Links project={project} />
+              </div>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );

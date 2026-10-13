@@ -1,49 +1,124 @@
-import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
-import './globals.css';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import type { Metadata, Viewport } from "next";
+import { Bodoni_Moda, Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import Intro from "@/components/Intro";
+import { INTRO_SESSION_KEY, SITE_URL } from "@/lib/site";
+import { structuredData } from "@/lib/structuredData";
+import CommandPalette from "@/components/CommandPalette";
+import RevealObserver from "@/components/RevealObserver";
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
+const serif = Bodoni_Moda({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
+const sans = Geist({
+  variable: "--font-sans",
+  subsets: ["latin"],
 });
+
+const mono = Geist_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+});
+
+const DESCRIPTION =
+  "Mohammad Alhawamdeh is a software engineer in Toronto building backend systems, REST APIs, cloud infrastructure on AWS, and full-stack products with Node.js, Next.js and Spring Boot.";
 
 export const metadata: Metadata = {
-  title: 'Mohammad Alhawamdeh | Full-Stack & Backend Engineer',
-  description:
-    'Software engineer specializing in backend systems, REST APIs, cloud infrastructure (AWS), and full-stack development. Building production-grade applications with Node.js, Next.js, Spring Boot, and modern web technologies.',
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "/" },
+  title: "Mohammad Alhawamdeh | Software Engineer in Toronto",
+  description: DESCRIPTION,
+  applicationName: "Mohammad Alhawamdeh",
+  authors: [{ name: "Mohammad Alhawamdeh", url: SITE_URL }],
+  creator: "Mohammad Alhawamdeh",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    title: "Mohammad Alhawamdeh | Software Engineer",
+    description:
+      "Portfolio of Mohammad Alhawamdeh: backend systems, cloud infrastructure and full-stack products, with selected work and résumé.",
+    url: "/",
+    siteName: "Mohammad Alhawamdeh",
+    locale: "en_CA",
+    type: "profile",
+    firstName: "Mohammad",
+    lastName: "Alhawamdeh",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mohammad Alhawamdeh | Software Engineer",
+    description:
+      "Backend systems, cloud infrastructure and full-stack products. Toronto, Canada.",
+  },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }] },
   keywords: [
-    'Mohammad Alhawamdeh',
-    'Full-Stack Developer',
-    'Backend Engineer',
-    'Node.js',
-    'React',
-    'Next.js',
-    'AWS',
-    'Cloud Engineer',
-    'Software Developer',
-    'McMaster University',
+    "Mohammad Alhawamdeh",
+    "Alhawamdeh",
+    "Mohammad Alhawamdeh software engineer",
+    "Software Engineer Toronto",
+    "Backend Engineer",
+    "Full-Stack Developer",
+    "Node.js",
+    "Next.js",
+    "AWS",
+    "McMaster University",
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const viewport: Viewport = {
+  themeColor: "#0a0a0b",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark scroll-smooth`}
+      className={`${serif.variable} ${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
     >
-      <body className="bg-[#070d1a] text-slate-100 font-sans overflow-x-hidden antialiased">
-        <div className="flex flex-col min-h-screen overflow-x-hidden">
-          <Navbar />
-          <main className="flex-grow">{children}</main>
-          <Footer />
-        </div>
+      <head>
+        {/* Hide the intro before first paint for returning visitors. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `document.documentElement.classList.add("js");try{if(sessionStorage.getItem("${INTRO_SESSION_KEY}")==="seen"||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="off"}catch(e){}`,
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
+      </head>
+      <body>
+        <Intro />
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
+        <Navbar />
+        <main id="main-content">{children}</main>
+        <Footer />
+        <CommandPalette />
+        <RevealObserver />
       </body>
     </html>
   );

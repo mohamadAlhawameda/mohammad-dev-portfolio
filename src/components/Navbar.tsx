@@ -1,183 +1,141 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { Menu, X, FileText } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import BrandMark from "./BrandMark";
+import LocalTime from "./LocalTime";
+import { sections, site } from "@/lib/site";
 
-const navLinks = [
-  { label: 'About',    href: '#about' },
-  { label: 'Expertise', href: '#expertise' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Contact',  href: '#contact' },
-];
+const navLinks = sections.filter(({ id }) => id !== "specification");
+
+export function openPalette() {
+  window.dispatchEvent(new CustomEvent("palette:open"));
+}
 
 export default function Navbar() {
-  const [isOpen, setIsOpen]               = useState(false);
-  const [activeSection, setActiveSection] = useState('');
-  const [scrolled, setScrolled]           = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  const OFFSET = 72;
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("");
 
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    const sectionIds = navLinks.map((l) => l.href.slice(1));
-    const onScroll = () => {
-      setScrolled(window.scrollY > 20);
-      if (window.scrollY < 200) { setActiveSection(''); return; }
-      const pos = window.scrollY + window.innerHeight / 3;
-      for (let i = sectionIds.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sectionIds[i]);
-        if (el && el.offsetTop <= pos) { setActiveSection(sectionIds[i]); break; }
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) setActive(entry.target.id);
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    ["top", ...sections.map(({ id }) => id)].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
   }, []);
 
-  const scrollTo = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (!href.startsWith('#')) return;
-    e.preventDefault();
-    const el = document.getElementById(href.slice(1));
-    if (el) {
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - OFFSET, behavior: 'smooth' });
-    }
-    setTimeout(() => setIsOpen(false), 300);
-  };
-
-  const bgClass = scrolled
-    ? 'bg-[#070d1a]/90 border-b border-slate-800/60 shadow-lg shadow-black/20'
-    : 'bg-transparent';
+  useEffect(() => {
+    document.documentElement.classList.toggle("menu-lock", open);
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <header className={`fixed w-full top-0 z-50 backdrop-blur-md transition-all duration-500 ${bgClass}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+    <>
+      <header
+        className={`nav ${scrolled ? "nav-scrolled" : ""} ${open ? "nav-open" : ""}`}
+      >
+        <div className="shell nav-inner">
+          <a
+            href="#top"
+            className="nav-brand"
+            aria-label="Mohammad Alhawamdeh, back to top"
+            onClick={() => setOpen(false)}
+          >
+            <BrandMark className="nav-mark" />
+            <span className="nav-brand-text">
+              <span>Alhawamdeh</span>
+              <small>Software Engineer</small>
+            </span>
+          </a>
 
-        {/* Logo */}
-        <Link
-          href="/"
-          className="text-xl font-extrabold tracking-tight select-none"
-          aria-label="Homepage"
-        >
-          <span className="text-white">Mohammad</span>
-          <span className="text-gradient-blue font-semibold">.dev</span>
-        </Link>
-
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-1 text-sm font-medium" aria-label="Main navigation">
-          {navLinks.map(({ label, href }) => {
-            const isActive = activeSection === href.slice(1);
-            return (
+          <nav className="nav-links" aria-label="Main navigation">
+            {navLinks.map(({ id, label }) => (
               <a
-                key={label}
-                href={href}
-                onClick={(e) => scrollTo(e, href)}
-                className={`relative px-4 py-2 rounded-lg transition-all duration-200 ${
-                  isActive
-                    ? 'text-blue-400 bg-blue-500/10'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
-                }`}
-                aria-current={isActive ? 'page' : undefined}
+                key={id}
+                href={`#${id}`}
+                aria-current={active === id ? "location" : undefined}
               >
                 {label}
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-blue-400"
-                  />
-                )}
               </a>
-            );
-          })}
-          <a
-            href="/MohammadAlhawamdeh.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-blue-500/40 text-blue-400 hover:bg-blue-500/10 hover:border-blue-400 transition-all duration-200 text-sm font-semibold"
-          >
-            <FileText size={14} /> Resume
-          </a>
-        </nav>
+            ))}
+          </nav>
 
-        {/* Mobile Toggle */}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden text-slate-300 hover:text-white transition-colors p-1"
-          aria-label={isOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={isOpen}
-        >
-          {isOpen ? <X size={26} /> : <Menu size={26} />}
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              className="fixed inset-0 z-40 bg-[#070d1a]/80 backdrop-blur-sm"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsOpen(false)}
-            />
-            <motion.nav
-              ref={menuRef}
-              id="mobile-menu"
-              initial={{ y: -16, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -16, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed top-16 left-4 right-4 z-50 glass rounded-2xl shadow-2xl p-4"
+          <div className="nav-tools">
+            <span className="nav-clock" aria-label="Local time in Toronto">
+              <span className="live-dot" aria-hidden="true" />
+              TOR <LocalTime />
+            </span>
+            <button
+              className="nav-cmd"
+              onClick={openPalette}
+              aria-label="Open command menu"
             >
-              <div className="flex flex-col gap-1">
-                {navLinks.map(({ label, href }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    onClick={(e) => scrollTo(e, href)}
-                    className={`px-4 py-3 rounded-xl font-medium transition-colors ${
-                      activeSection === href.slice(1)
-                        ? 'text-blue-400 bg-blue-500/10'
-                        : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                    }`}
-                  >
-                    {label}
-                  </a>
-                ))}
-                <a
-                  href="/MohammadAlhawamdeh.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 px-4 py-3 rounded-xl font-semibold text-blue-400 border border-blue-500/30 text-center hover:bg-blue-500/10 transition-colors"
-                >
-                  Resume
-                </a>
-              </div>
-            </motion.nav>
-          </>
-        )}
-      </AnimatePresence>
-    </header>
+              <kbd>⌘</kbd>
+              <kbd>K</kbd>
+            </button>
+            <a
+              className="nav-resume"
+              href={site.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Résumé <ArrowUpRight size={14} />
+            </a>
+            <button
+              className="nav-toggle"
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+            >
+              <span />
+              <span />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Kept outside the header: its backdrop-filter would trap this fixed panel. */}
+      <div id="mobile-menu" className="mobile-menu" hidden={!open}>
+        <nav aria-label="Mobile navigation">
+          {sections.map(({ id, label }) => (
+            <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="mobile-menu-foot">
+          <a href={site.resume} target="_blank" rel="noopener noreferrer">
+            Résumé <ArrowUpRight size={14} />
+          </a>
+          <a href={site.github} target="_blank" rel="noopener noreferrer">
+            GitHub <ArrowUpRight size={14} />
+          </a>
+          <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn <ArrowUpRight size={14} />
+          </a>
+        </div>
+      </div>
+    </>
   );
 }
