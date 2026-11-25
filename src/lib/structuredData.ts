@@ -35,6 +35,7 @@ export const structuredData = {
       alumniOf: [
         { "@type": "CollegeOrUniversity", name: "McMaster University" },
         { "@type": "CollegeOrUniversity", name: "Humber Polytechnic" },
+        { "@type": "CollegeOrUniversity", name: "Mohawk College" },
       ],
       knowsAbout: [
         "Software Engineering",

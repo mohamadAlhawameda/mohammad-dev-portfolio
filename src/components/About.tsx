@@ -3,13 +3,34 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { site } from "@/lib/site";
 import { Decrypt } from "./Decrypt";
 
-const timeline = [
+type TimelineEntry = {
+  tag: string;
+  org: string;
+  role: string;
+  body: string;
+  link?: { href: string; label: string };
+  certificate?: { src: string; alt: string; width: number; height: number };
+};
+
+const timeline: TimelineEntry[] = [
   {
     tag: "Experience · Present",
     org: "WebSolArch",
     role: "Co-founder & Lead Developer",
     body: "I work directly with clients to design, build and deploy custom websites and applications. That covers the front end, backend systems, databases, cloud infrastructure and technical SEO, from the first call through ongoing maintenance.",
     link: { href: site.studio, label: "Visit the studio" },
+  },
+  {
+    tag: "Education · 2026",
+    org: "Mohawk College",
+    role: "Certificate, Business Management",
+    body: "Graduated November 2026.",
+    certificate: {
+      src: "/mohawk-certificate.jpg",
+      alt: "Mohawk College Business Management certificate awarded to Mohammad Alhawamdeh, November 19, 2026",
+      width: 2000,
+      height: 1591,
+    },
   },
   {
     tag: "Education · 2026",
@@ -65,12 +86,37 @@ export default function About() {
             </p>
 
             <ol className="timeline">
-              {timeline.map(({ tag, org, role, body, link }) => (
+              {timeline.map(({ tag, org, role, body, link, certificate }) => (
                 <li className="timeline-item" key={org} data-reveal>
                   <span className="timeline-tag">{tag}</span>
-                  <h3>{org}</h3>
-                  <p className="timeline-role">{role}</p>
-                  <p>{body}</p>
+                  {certificate ? (
+                    <details className="recognition">
+                      <summary>
+                        <div>
+                          <h3>{org}</h3>
+                          <p className="timeline-role">{role}</p>
+                        </div>
+                        <span className="archive-toggle" aria-hidden="true">
+                          <Plus size={16} />
+                        </span>
+                      </summary>
+                      <p>{body}</p>
+                      <Image
+                        src={certificate.src}
+                        alt={certificate.alt}
+                        width={certificate.width}
+                        height={certificate.height}
+                        sizes="(max-width: 900px) 90vw, 520px"
+                        className="certificate"
+                      />
+                    </details>
+                  ) : (
+                    <>
+                      <h3>{org}</h3>
+                      <p className="timeline-role">{role}</p>
+                      <p>{body}</p>
+                    </>
+                  )}
                   {link && (
                     <a
                       href={link.href}
