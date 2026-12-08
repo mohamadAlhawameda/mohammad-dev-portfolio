@@ -1,7 +1,9 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import GuillocheDial from "./GuillocheDial";
 import { DecryptCycle } from "./Decrypt";
+import CredentialSeal from "./CredentialSeal";
 import { site } from "@/lib/site";
+import { featuredCredential } from "@/lib/credentials";
 
 const roles = [
   "Software Engineer",
@@ -44,6 +46,23 @@ export default function Hero() {
           </h1>
 
           <div className="hero-lede">
+            <a
+              href="#credentials"
+              className="hero-cred"
+              aria-label={`${featuredCredential.name}, ${featuredCredential.level}, issued by ${featuredCredential.issuer}. See credentials.`}
+            >
+              <CredentialSeal className="hero-cred-seal" />
+              <span className="hero-cred-text">
+                <span className="hero-cred-kicker">
+                  Certified by {featuredCredential.issuer}
+                </span>
+                <strong>
+                  {featuredCredential.name}
+                  <span> · {featuredCredential.level}</span>
+                </strong>
+              </span>
+              <ArrowDownRight size={16} className="hero-cred-arrow" />
+            </a>
             <p className="hero-statement">
               Backend depth,
               <br />

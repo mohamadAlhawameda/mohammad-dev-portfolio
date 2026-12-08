@@ -27,7 +27,7 @@ const mono = Geist_Mono({
 });
 
 const DESCRIPTION =
-  "Mohammad Alhawamdeh is a software engineer in Toronto building backend systems, REST APIs, cloud infrastructure on AWS, and full-stack products with Node.js, Next.js and Spring Boot.";
+  "Mohammad Alhawamdeh is a software engineer in Toronto building backend systems, REST APIs, cloud infrastructure on AWS, and full-stack products with Node.js, Next.js and Spring Boot. Claude Certified Architect (Anthropic).";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -76,6 +76,8 @@ export const metadata: Metadata = {
     "Next.js",
     "AWS",
     "McMaster University",
+    "Claude Certified Architect",
+    "Anthropic certification",
   ],
 };
 

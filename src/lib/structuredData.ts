@@ -1,4 +1,5 @@
 import { SITE_URL, site } from "./site";
+import { featuredCredential } from "./credentials";
 
 /*
  * schema.org data that tells search engines this site is the official page of
@@ -37,7 +38,38 @@ export const structuredData = {
         { "@type": "CollegeOrUniversity", name: "Humber Polytechnic" },
         { "@type": "CollegeOrUniversity", name: "Mohawk College" },
       ],
+      hasCredential: [
+        {
+          "@type": "EducationalOccupationalCredential",
+          name: `${featuredCredential.name} – ${featuredCredential.level}`,
+          credentialCategory: "Professional certification",
+          url: featuredCredential.verifyUrl,
+          dateCreated: featuredCredential.issuedISO,
+          recognizedBy: { "@type": "Organization", name: "Anthropic" },
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          name: "Bachelor of Software Engineering Technology",
+          credentialCategory: "degree",
+          recognizedBy: { "@type": "CollegeOrUniversity", name: "McMaster University" },
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          name: "Advanced Diploma, Computer Programming & Analysis",
+          credentialCategory: "diploma",
+          recognizedBy: { "@type": "CollegeOrUniversity", name: "Humber Polytechnic" },
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          name: "Certificate, Business Management",
+          credentialCategory: "certificate",
+          recognizedBy: { "@type": "CollegeOrUniversity", name: "Mohawk College" },
+        },
+      ],
       knowsAbout: [
+        "Claude",
+        "AI Agents",
+        "Model Context Protocol",
         "Software Engineering",
         "Backend Development",
         "REST APIs",

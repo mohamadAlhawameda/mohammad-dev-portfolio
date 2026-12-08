@@ -18,6 +18,7 @@ export const sections = [
   { id: "work", label: "Work" },
   { id: "stack", label: "Stack" },
   { id: "ai", label: "On AI" },
+  { id: "credentials", label: "Credentials" },
   { id: "about", label: "About" },
   { id: "loadtest", label: "Load Test" },
   { id: "contact", label: "Contact" },

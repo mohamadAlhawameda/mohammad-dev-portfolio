@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, CornerDownLeft, Search } from "lucide-react";
 import { INTRO_SESSION_KEY, sections, site } from "@/lib/site";
+import { featuredCredential } from "@/lib/credentials";
 
 type Command = {
   id: string;
@@ -88,6 +89,13 @@ export default function CommandPalette() {
         label: "Résumé (PDF)",
         hint: "new tab",
         run: () => openTab(site.resume),
+      },
+      {
+        id: "verify-claude",
+        group: "Open",
+        label: "Verify Claude Certified Architect",
+        hint: "Credly",
+        run: () => openTab(featuredCredential.verifyUrl),
       },
       {
         id: "github",

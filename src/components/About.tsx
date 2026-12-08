@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { site } from "@/lib/site";
 import { Decrypt } from "./Decrypt";
 
@@ -8,8 +8,7 @@ type TimelineEntry = {
   org: string;
   role: string;
   body: string;
-  link?: { href: string; label: string };
-  certificate?: { src: string; alt: string; width: number; height: number };
+  link?: { href: string; label: string; external?: boolean };
 };
 
 const timeline: TimelineEntry[] = [
@@ -18,19 +17,21 @@ const timeline: TimelineEntry[] = [
     org: "WebSolArch",
     role: "Co-founder & Lead Developer",
     body: "I work directly with clients to design, build and deploy custom websites and applications. That covers the front end, backend systems, databases, cloud infrastructure and technical SEO, from the first call through ongoing maintenance.",
-    link: { href: site.studio, label: "Visit the studio" },
+    link: { href: site.studio, label: "Visit the studio", external: true },
+  },
+  {
+    tag: "Certification · 2026",
+    org: "Anthropic",
+    role: "Claude Certified Architect, Foundations",
+    body: "Issued November 2026, valid through November 2027.",
+    link: { href: "#credentials", label: "View and verify" },
   },
   {
     tag: "Education · 2026",
     org: "Mohawk College",
     role: "Certificate, Business Management",
     body: "Graduated November 2026.",
-    certificate: {
-      src: "/mohawk-certificate.jpg",
-      alt: "Mohawk College Business Management certificate awarded to Mohammad Alhawamdeh, November 19, 2026",
-      width: 2000,
-      height: 1591,
-    },
+    link: { href: "#credentials", label: "View certificate" },
   },
   {
     tag: "Education · 2026",
@@ -42,7 +43,7 @@ const timeline: TimelineEntry[] = [
     tag: "Education",
     org: "Humber Polytechnic",
     role: "Advanced Diploma, Computer Programming & Analysis",
-    body: "Graduated with Honours.",
+    body: "Graduated with Honours, on the Dean's Honour List all six semesters.",
   },
 ];
 
@@ -86,77 +87,31 @@ export default function About() {
             </p>
 
             <ol className="timeline">
-              {timeline.map(({ tag, org, role, body, link, certificate }) => (
+              {timeline.map(({ tag, org, role, body, link }) => (
                 <li className="timeline-item" key={org} data-reveal>
                   <span className="timeline-tag">{tag}</span>
-                  {certificate ? (
-                    <details className="recognition">
-                      <summary>
-                        <div>
-                          <h3>{org}</h3>
-                          <p className="timeline-role">{role}</p>
-                        </div>
-                        <span className="archive-toggle" aria-hidden="true">
-                          <Plus size={16} />
-                        </span>
-                      </summary>
-                      <p>{body}</p>
-                      <Image
-                        src={certificate.src}
-                        alt={certificate.alt}
-                        width={certificate.width}
-                        height={certificate.height}
-                        sizes="(max-width: 900px) 90vw, 520px"
-                        className="certificate"
-                      />
-                    </details>
-                  ) : (
-                    <>
-                      <h3>{org}</h3>
-                      <p className="timeline-role">{role}</p>
-                      <p>{body}</p>
-                    </>
-                  )}
+                  <h3>{org}</h3>
+                  <p className="timeline-role">{role}</p>
+                  <p>{body}</p>
                   {link && (
                     <a
                       href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      {...(link.external && {
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                      })}
                       className="link-gold"
                     >
-                      {link.label} <ArrowUpRight size={14} />
+                      {link.label}{" "}
+                      {link.external ? (
+                        <ArrowUpRight size={14} />
+                      ) : (
+                        <ArrowUp size={14} />
+                      )}
                     </a>
                   )}
                 </li>
               ))}
-              <li className="timeline-item" data-reveal>
-                <span className="timeline-tag">Recognition</span>
-                <details className="recognition">
-                  <summary>
-                    <div>
-                      <h3>Ontario Skills Competition</h3>
-                      <p className="timeline-role">
-                        Coding category, participant
-                      </p>
-                    </div>
-                    <span className="archive-toggle" aria-hidden="true">
-                      <Plus size={16} />
-                    </span>
-                  </summary>
-                  <p>
-                    Solved programming challenges alongside technical students
-                    from across Ontario.
-                  </p>
-                  <Image
-                    src="/comp.png"
-                    alt="Ontario Skills Competition certificate of participation"
-                    width={1925}
-                    height={1487}
-                    sizes="(max-width: 900px) 90vw, 520px"
-                    className="certificate"
-                  />
-                </details>
-              </li>
             </ol>
             <a
               className="btn btn-ghost"
